@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.wildfirecheck.com/</loc>
+    <lastmod>2026-10-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://www.wildfirecheck.com/Media/og-image.jpg</image:loc></image:image>
+  </url>
+  <url><loc>https://www.wildfirecheck.com/community.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.wildfirecheck.com/wildfire-alerts.html</loc><lastmod>2026-10-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.wildfirecheck.com/diy-wildfire-protection-system-complete-guide</loc><lastmod>2026-10-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.wildfirecheck.com/wildfire-home-protection-resources.html</loc><lastmod>2026-10-20</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.wildfirecheck.com/presoak-system.html</loc><lastmod>2026-10-20</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.wildfirecheck.com/installation-service.html</loc><lastmod>2026-10-20</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.wildfirecheck.com/privacy-policy.html</loc><lastmod>2026-10-21</lastmod><priority>0.3</priority></url>
+  <url><loc>https://www.wildfirecheck.com/community-guidelines.html</loc><lastmod>2026-10-21</lastmod><priority>0.3</priority></url>
+</urlset>

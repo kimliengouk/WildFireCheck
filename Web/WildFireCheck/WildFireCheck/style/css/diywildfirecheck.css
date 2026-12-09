@@ -1,0 +1,134 @@
+﻿/* Your existing CSS here */
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    padding: 20px;
+    background: #f7f7f7;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+}
+
+.login-box {
+    background: #b33a3a;
+    color: white;
+    padding: 20px;
+    border-radius: 0px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+    .login-box input {
+        padding: 10px;
+        margin: 5px;
+        border-radius: 4px;
+        border: none;
+        width: 170px;
+    }
+
+.btn-verify {
+    padding: 10px 20px;
+    background: #333;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+    .btn-verify:hover {
+        background: #555;
+    }
+
+.error-msg {
+    color: #ffeb3b;
+    font-weight: bold;
+    display: block;
+    margin-top: 10px;
+}
+/* Include the rest of your original styles below */
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 20px;
+    background: #f7f7f7;
+    color: #333;
+}
+
+.custom-logo {
+    text-align: center;
+    padding: .5rem;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: #ffffff;
+    padding: 10px 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+h1, h2, h3 {
+    /*color: #b33a3a;*/
+}
+
+h1 {
+    margin-top: 0;
+}
+
+ul {
+    margin-left: 20px;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
+.step {
+    margin-bottom: 30px;
+}
+
+.note {
+    background: #fff4e5;
+    border-left: 4px solid #ff9800;
+    padding: 12px 15px;
+    margin: 15px 0;
+}
+
+.warning {
+    background: #fdecea;
+    border-left: 4px solid #e53935;
+    padding: 12px 15px;
+    margin: 15px 0;
+}
+
+.materials a {
+    color: #1565c0;
+    text-decoration: none;
+}
+
+    .materials a:hover {
+        text-decoration: underline;
+    }
+
+footer {
+    margin-top: 40px;
+    font-size: 0.9em;
+    color: #666;
+    border-top: 1px solid #ddd;
+    padding-top: 15px;
+}
+
+.buildby-right {
+    text-align: center;
+    font-size: 14px;
+}

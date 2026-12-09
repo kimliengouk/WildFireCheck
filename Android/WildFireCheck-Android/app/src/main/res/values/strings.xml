@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WildFireCheck</string>
+    <string name="channel_alerts">Wildfire alerts</string>
+    <string name="channel_alerts_desc">A new fire was detected near your home</string>
+    <string name="channel_chat">Neighborhood chat</string>
+    <string name="channel_chat_desc">New messages in chat groups you joined (turn off per group with the bell in the chat)</string>
+</resources>

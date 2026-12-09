@@ -1,0 +1,20 @@
+# WildFireCheck robots.txt
+User-agent: *
+Allow: /
+# Don't let crawlers trigger manual data refreshes or index one-time pages
+Disallow: /*?action=
+Disallow: /Verify
+Disallow: /Unsubscribe
+Disallow: /App_Data/
+Disallow: /Admin/
+Disallow: /Track.ashx
+Disallow: /InstallRequest.ashx
+Disallow: /CommunityApi.ashx
+Disallow: /CommunityImage.ashx
+Disallow: /MobileApi.ashx
+Disallow: /EmailTrack.ashx
+Disallow: /community.html?g=
+Disallow: /community.html?group=
+Disallow: /community/
+
+Sitemap: https://www.wildfirecheck.com/sitemap/sitemap.xml

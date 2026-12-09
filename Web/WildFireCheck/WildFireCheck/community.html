@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neighborhood Wildfire Community Chat | WildFireCheck</title>
+    <meta name="description" content="Chat with neighbors during fire season. Create or join a group for your neighborhood to share fire updates, road closures and check on each other." />
+    <link rel="canonical" href="https://www.wildfirecheck.com/community.html" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#ee5a2b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WildFireCheck" />
+    <meta property="og:url" content="https://www.wildfirecheck.com/community.html" />
+    <meta property="og:title" content="Neighborhood Wildfire Community Chat | WildFireCheck" />
+    <meta property="og:description" content="Chat with neighbors during fire season. Create or join a group for your neighborhood to share fire updates, road closures and check on each other." />
+    <meta property="og:image" content="https://www.wildfirecheck.com/Media/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="geo.region" content="US-CA" />
+    <meta name="geo.placename" content="Yorba Linda, California" />
+    <link rel="icon" href="/Media/wildfirecheckicon.ico" sizes="any" />
+    <link rel="icon" href="/Media/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/Media/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/style/css/wfc.css?v=20261026a" />
+    <script src="/style/js/wfc-track.js?v=20261020" defer></script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@700;800&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@700;800&amp;display=swap" /></noscript>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.wildfirecheck.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Community chat",
+          "item": "https://www.wildfirecheck.com/community.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="stylesheet" href="/style/css/community.css?v=20261104b" />
+</head>
+<body>
+    <header class="site-nav" id="siteNav">
+        <div class="wrap">
+            <a class="brand" href="/" title="WildFireCheck home"><img src="/Media/wildfirecheck-log.png" width="158" height="38" alt="WildFireCheck" /></a>
+            <nav class="nav-links" aria-label="Main">
+                <a href="/#live">Live map</a>
+                <a href="/community.html" aria-current="page">Community</a>
+                <a href="/wildfire-alerts.html">Email alerts</a>
+                <a href="/presoak-system.html">Pre-soak system</a>
+                <a href="/wildfire-home-protection-resources.html">Resources</a>
+            </nav>
+            <div class="nav-actions">
+                <a class="btn btn-primary" href="/#subscribe">Get alerts</a>
+            </div>
+            <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="var n=document.getElementById('siteNav');this.setAttribute('aria-expanded',n.classList.toggle('is-open'))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="cm">
+        <section class="page-hero cm-hero">
+            <div class="wrap">
+                <div class="eyebrow">Community</div>
+                <h1>Neighborhood wildfire chat</h1>
+                <p class="lead">Create a group for your street or neighborhood, or join one near you. Share what you're seeing, road closures and check on each other.</p>
+                <div class="actions">
+                    <button type="button" class="btn btn-primary btn-lg" data-cm="create">Start a group</button>
+                    <a class="btn btn-lg" href="#groups">Find groups near me</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Browse ===== -->
+        <section class="section-tight" id="groups">
+            <div class="wrap" id="cmBrowse">
+                <div class="cm-bar">
+                    <div class="cm-where">
+                        <span class="cm-where-label">Showing groups near</span>
+                        <b id="cmPlace">your location</b>
+                        <button type="button" class="cm-link" data-cm="change-location">Change</button>
+                    </div>
+                    <div class="cm-me" id="cmMe"></div>
+                </div>
+                <div class="cm-loc" id="cmLocBox" hidden>
+                    <label class="field-label" for="cmZip">ZIP code</label>
+                    <div class="search-row">
+                        <input type="text" id="cmZip" class="input" inputmode="numeric" autocomplete="postal-code" placeholder="e.g. 92887" />
+                        <button type="button" class="btn btn-dark" data-cm="zip">Search</button>
+                    </div>
+                    <button type="button" class="btn locate-btn" data-cm="locate">Use my current location</button>
+                    <p class="cm-msg" id="cmLocMsg" role="status"></p>
+                </div>
+                <div class="cm-browse-grid">
+                    <div>
+                        <div class="cm-list" id="cmList" aria-live="polite">
+                            <div class="skeleton"></div><div class="skeleton"></div>
+                        </div>
+                    </div>
+                    <div class="cm-map-card map-card" id="cmBrowseMapCard"><div class="cm-map" id="cmBrowseMap" aria-label="Map of community groups"></div></div>
+                </div>
+            </div>
+
+            <!-- ===== Group chat ===== -->
+            <div class="wrap" id="cmGroup" hidden>
+                <a href="/community.html" class="cm-back" data-cm="back">&larr; All groups</a>
+                <div class="cm-chat">
+                    <header class="cm-chat-head">
+                        <div>
+                            <h2 id="cmGName">Group</h2>
+                            <div class="cm-chat-meta" id="cmGMeta"></div>
+                        </div>
+                        <div class="cm-chat-actions">
+                            <button type="button" class="btn" data-cm="share">Share link</button>
+                            <button type="button" class="btn" data-cm="members" id="cmMembersBtn" hidden>Members</button>
+                            <button type="button" class="btn" data-cm="notify" id="cmNotifyBtn" hidden title="Phone notifications for new messages in this group (WildFireCheck app)">Notifications on</button>
+                            <button type="button" class="btn btn-ghost" data-cm="leave" id="cmLeaveBtn" hidden>Leave</button>
+                        </div>
+                    </header>
+                    <p class="cm-desc" id="cmGDesc"></p>
+                    <div class="cm-messages" id="cmMessages" aria-live="polite" aria-label="Messages"></div>
+                    <div class="cm-typing" id="cmTyping" aria-live="polite" hidden></div>
+                    <div class="cm-compose" id="cmCompose"></div>
+                </div>
+                <p class="cm-rules">Be kind and neighborly. Don't share other people's personal details. Posts and photos are visible to anyone viewing this group. Photo location data is removed automatically. <b>This is not for emergencies: call 911.</b> <a href="/community-guidelines.html">Community rules</a></p>
+            </div>
+        </section>
+
+        <!-- ===== Sign in ===== -->
+        <div id="cmSignIn" class="modal" role="dialog" aria-modal="true" aria-labelledby="cmSignInTitle">
+            <div class="modal-box">
+                <button type="button" class="modal-close" data-cm="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                <div class="modal-head"><h3 id="cmSignInTitle">Sign in to chat</h3><p>We'll email you a 6-digit code. No password needed. Your email is never shown to others.</p></div>
+                <div class="modal-body">
+                    <form id="cmEmailForm" novalidate>
+                        <label class="field"><span class="field-label">Email</span><input class="input" type="email" name="email" autocomplete="email" required /></label>
+                        <button type="submit" class="btn btn-primary btn-block">Email me a code</button>
+                    </form>
+                    <form id="cmCodeForm" novalidate hidden>
+                        <label class="field"><span class="field-label">6-digit code</span><input class="input code-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required /></label>
+                        <label class="field" id="cmNameField" hidden><span class="field-label">Display name (shown to neighbors)</span><input class="input" type="text" name="name" maxlength="30" autocomplete="nickname" placeholder="e.g. Kim on Oak St" /></label>
+                        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+                        <button type="button" class="cm-link" data-cm="resend" style="margin-top:10px">Use a different email</button>
+                    </form>
+                    <p class="cm-msg" id="cmSignInMsg" role="alert"></p>
+                    <p class="cm-consent">By signing in you agree to the <a href="/community-guidelines.html" target="_blank">community rules</a> and <a href="/privacy-policy.html" target="_blank">privacy policy</a>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Create group ===== -->
+        <div id="cmCreate" class="modal" role="dialog" aria-modal="true" aria-labelledby="cmCreateTitle">
+            <div class="modal-box cm-create-box">
+                <button type="button" class="modal-close" data-cm="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                <div class="modal-head"><h3 id="cmCreateTitle">Start a neighborhood group</h3><p>Tap the map to set the centre, then choose how far the neighborhood reaches.</p></div>
+                <div class="modal-body">
+                    <form id="cmCreateForm" novalidate>
+                        <label class="field"><span class="field-label">Group name</span><input class="input" type="text" name="name" maxlength="60" placeholder="e.g. Hidden Hills Neighbors" required /></label>
+                        <div class="cm-create-map map-card" id="cmCreateMapCard"><div class="cm-map" id="cmCreateMap" aria-label="Pick the neighborhood centre"></div></div>
+                        <div class="radius">
+                            <div class="radius-top"><label for="cmRadius">Neighborhood size</label><output id="cmRadiusOut">2 mi</output></div>
+                            <input type="range" id="cmRadius" name="radius" class="range" min="0.5" max="10" step="0.5" value="2" />
+                            <div class="radius-scale"><span>0.5 mi</span><span>5</span><span>10 mi</span></div>
+                        </div>
+                        <label class="field"><span class="field-label">Area name</span><input class="input" type="text" name="place" maxlength="80" placeholder="e.g. Yorba Linda, CA" /></label>
+                        <label class="field"><span class="field-label">Description <span class="opt">(optional)</span></span><textarea class="input" name="description" rows="2" maxlength="300" placeholder="Who is this group for?"></textarea></label>
+                        <input type="hidden" name="lat" /><input type="hidden" name="lon" />
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">Create group</button>
+                        <p class="cm-msg" id="cmCreateMsg" role="alert"></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="adm-toast cm-toast" id="cmToast" role="status" aria-live="polite"></div>
+    </main>
+    <script src="/style/js/wfc-community.js?v=20261104b" defer></script>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <img src="/Media/wildfirecheck-log.png" width="150" height="36" alt="WildFireCheck" loading="lazy" />
+                    <p>A community wildfire safety network. Built and maintained by a Yorba Linda resident, CA 92887.</p>
+                </div>
+                <div>
+                    <h4>WildFireCheck</h4>
+                    <ul>
+                        <li><a href="/#live">Live wildfire map</a></li>
+                        <li><a href="/wildfire-alerts.html">Email alerts</a></li>
+                        <li><a href="/presoak-system.html">360&deg; pre-soak system</a></li>
+                        <li><a href="/installation-service.html">Installation service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Learn &amp; contact</h4>
+                    <ul>
+                        <li><a href="/diy-wildfire-protection-system-complete-guide">DIY protection guide</a></li>
+                        <li><a href="/community.html">Neighborhood community chat</a></li>
+                        <li><a href="/wildfire-home-protection-resources.html">Home protection resources</a></li>
+                        <li><a href="mailto:info@wildfirecheck.com?subject=WildFireCheck">info@wildfirecheck.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2025&ndash;present WildFireCheck. All rights reserved.</span>
+                <span class="footer-legal"><a href="/privacy-policy.html">Privacy policy</a> &middot; <a href="/community-guidelines.html">Community rules</a></span>
+                <span>Informational only. Always follow official evacuation orders.</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

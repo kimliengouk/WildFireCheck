@@ -1,0 +1,1130 @@
+﻿﻿body {
+    margin: 0;
+    font-family: system-ui !important;
+}
+
+.navbar {
+    overflow: hidden;
+    background-color: transparent;
+    position: relative;
+    top: 0;
+    width: 100%;
+    z-index: 2;
+    box-shadow: 0 10px 25px rgba(0,0,0,.15);
+}
+
+    .navbar a {
+        float: left;
+        display: block;
+        color: #f2f2f2;
+        text-align: center;
+        padding: 10px 0 0 16px;
+        text-decoration: none;
+        font-size: 17px;
+    }
+
+        .navbar a:hover {
+            background: #ddd;
+            color: black;
+        }
+
+.main {
+    padding: 0.5px;
+    margin-top: 0px;
+    height: 1500px; /* Used in this example to enable scrolling */
+    display: contents;
+}
+
+
+* {
+    box-sizing: border-box;
+}
+
+span#noteTitle a.useridenl:hover {
+    text-decoration: underline !important;
+}
+
+/* Clearfix (clear floats) */
+.img-list-rw::after {
+    content: "";
+    clear: both;
+    display: table;
+}
+
+.w3-modal-content.w3-animate-zoom {
+    margin: auto;
+    max-width: 100% /*800px*/;
+    width: 100%;
+}
+
+
+
+
+.view-img-col {
+    float: left;
+    width: 50%;
+    padding: 5px;
+}
+
+.view-img-rw {
+    background: white;
+    height: auto;
+}
+
+    /* Clearfix (clear floats) */
+    .view-img-rw::after {
+        content: "";
+        clear: both;
+        display: table;
+    }
+
+.gmsg {
+    /*min-height: 200px;*/
+    max-height: 400px;
+    height: auto;
+    padding: .1rem;
+}
+
+.gmsg1 {
+    max-height: 400px;
+    height: 100%;
+    padding: .1rem;
+    border-top: 1px solid #d9d9d9;
+    margin-top: 1rem;
+}
+
+span#note {
+    padding: 1rem .5rem 0;
+    display: block;
+}
+
+.postedByContactUsCatalog {
+    color: #2d2d2d;
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    max-width: 550px;
+}
+
+table#privategv2 tr td {
+    border: none;
+    line-height: 1.5;
+}
+
+tr.gridview-row td a:hover {
+    background: none;
+}
+
+tr.gridview-row-alternating td a:hover {
+    background: none;
+}
+
+table#privategv2 tr td a {
+    color: #4285f4;
+    padding: 0 .3rem;
+}
+
+table#privategv2 tr td span {
+    border: none;
+    color: black;
+}
+
+.gridview-pager {
+    text-align: center;
+    display: inline-block;
+    /*margin: 0 5px;*/
+    padding: 0 43%;
+    width: 100%;
+}
+
+.image-view {
+    width: 100%;
+    height: 0;
+    padding-bottom: 66.8%; /* Adjust as per your image's aspect ratio */
+    position: relative;
+    overflow: hidden;
+}
+
+    .image-view img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+.img-list-col {
+    float: left;
+    width: 12.5%;
+    padding: 5px;
+}
+
+
+
+#ListViewAddrCatalog_itemPlaceholderContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-gap: 10px; /* Adjust as per your preference */
+    margin-bottom: 2rem;
+    max-width: 1800px;
+    margin: auto;
+}
+
+span#ListViewAddrCatalog_DataPager1 {
+    margin-bottom: 5rem;
+}
+
+.image-item {
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%; /* Maintain a square aspect ratio for the image items */
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #dddddd;
+}
+
+    .image-item img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+div span.all-f-for-me a {
+    text-decoration: none;
+    padding: .5rem .5rem 0rem .5rem;
+    /*margin-top: 1rem;*/
+    display: inline-block;
+    font-size: 16px;
+    color: #3f3f3f;
+}
+
+.footer {
+    padding: 8px;
+    text-align: center;
+    background: #ddd;
+    position: absolute;
+    width: 100%;
+    line-height: 1;
+}
+
+a.all-f-for-me {
+    padding: 0 2rem;
+    font-size: 13px;
+    color: #2d2d2d;
+    text-decoration: none;
+}
+
+span#ListViewAddrCatalog_DataPager1 a {
+    padding: 0 0.3rem;
+}
+
+.postshowmessage {
+    background-color: #04AA6D;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    margin-top: .5rem;
+}
+
+.postshow {
+    background-color: #033991;
+    color: white;
+    padding: 8px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 0rem 0rem .7rem .5rem;
+}
+
+#newpostcommend {
+    display: none;
+    margin: .5rem 0;
+}
+
+#txtprivateto {
+    display: none;
+}
+
+.newideapost {
+    display: block;
+    position: relative;
+    text-align: right;
+    width: 100%;
+    border-bottom: 1px solid #d9d9d9;
+    margin-bottom: 1rem;
+}
+
+input#FileUpload1 {
+    width: 100%;
+    padding-bottom: .5rem;
+}
+
+textarea#txtcommend {
+    margin-top: .5rem;
+}
+
+p.all-f-for-me {
+    margin: .5rem 0 0.2rem 0;
+    font-family: system-ui;
+}
+
+p#yourarea {
+    margin: .5rem 0 0 0;
+}
+
+table#gv1 {
+    display: grid;
+    margin-bottom: 1rem;
+    border: none;
+    background-color: transparent;
+    /*padding: 1rem;*/
+    margin-top: .5rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 250px;
+}
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    table#gv1::-webkit-scrollbar {
+        display: none;
+    }
+
+/* Hide scrollbar for IE, Edge and Firefox */
+table#gv1 {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+
+.containeruser {
+    border: 2px solid #dedede;
+    background-color: #f1f1f1;
+    border-radius: 5px;
+    padding: 1.5px;
+    margin: 5px 0;
+}
+
+
+    .containeruser::after {
+        content: "";
+        clear: both;
+        display: table;
+    }
+
+    .containeruser img {
+        float: left;
+        max-width: 60px;
+        width: 100%;
+        margin-right: 20px;
+        /*border-radius: 50%;*/
+    }
+
+        .containeruser img.right {
+            float: right;
+            margin-left: 20px;
+            margin-right: 0;
+        }
+
+.time-rightuser {
+    float: right;
+    color: #aaa;
+    font-size: 12px;
+    padding-top: .2rem;
+}
+
+#searchword {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+
+
+tr.gridview-row td {
+    border: none;
+    padding: .2rem;
+    max-width: 100% !important;
+    width: 100%;
+    display: inline !important;
+}
+
+tr.gridview-row-alternating td {
+    border: none;
+    padding: .2rem;
+    max-width: 100% !important;
+    width: 100%;
+    display: inline !important;
+    padding: .5rem;
+    margin: .5rem 0;
+}
+
+table#privategv2 {
+    width: 100%;
+    border: none;
+    /*display:none;*/
+    /*padding: 1rem 1rem 0 1rem;*/
+}
+
+.custom-chatview .gridview-row {
+    background: #f1f1f1;
+}
+
+.gridview-row-alternating {
+    padding: 1.5px
+}
+
+
+.custom-chatview {
+    display: flex;
+    flex-direction: column;
+}
+
+    .custom-chatview .gridview-header {
+        display: none;
+    }
+
+    .custom-chatview .gridview-row {
+        display: block;
+        align-items: flex-start;
+        margin-bottom: 5px;
+        padding: 1.5px;
+        border: 2px solid #dedede;
+        background-color: #f1f1f1;
+        border-radius: 5px;
+    }
+
+        .custom-chatview .gridview-row .avatar {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        .custom-chatview .gridview-row .message-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+            .custom-chatview .gridview-row .message-container .sender {
+                font-weight: bold;
+            }
+
+            .custom-chatview .gridview-row .message-container .message {
+                margin-top: 5px;
+            }
+
+
+tr.gridview-row td {
+    border: none;
+    padding: .2rem;
+    max-width: 300px;
+    width: 100%;
+    display: block;
+    line-height: 1.5;
+}
+
+tr.gridview-row-alternating td {
+    border: none;
+    padding: .2rem;
+    max-width: 300px;
+    width: 100%;
+    display: block;
+    margin: .5rem 0;
+    line-height: 1.5;
+}
+
+.gridview-row {
+    background-color: #ffffff; /* Set the background color of regular rows */
+    color: #000000; /* Set the text color of regular rows */
+}
+
+.gridview-row-alternating {
+    background-color: #f1f1f1;
+    width: 100%;
+    max-width: 1000px;
+    display: block;
+    margin: .5rem 0;
+    border: 2px solid #dedede;
+    border-radius: 5px;
+}
+
+
+#searchmenu {
+    display: none;
+    padding: .5rem;
+    overflow: hidden;
+    background-color: white;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    box-shadow: 0 10px 25px rgba(0,0,0,.15);
+    z-index: 100;
+    text-align: center;
+}
+
+
+
+/*Search*/
+input#txtservice {
+    padding: 10px;
+    font-size: 17px;
+    border: 1px solid grey;
+    float: left;
+    width: 100%;
+    background: #f1f1f1;
+}
+
+input#txtaddress {
+    width: 100%;
+}
+
+div.ysearch #txtaddress {
+    padding: 10px;
+    font-size: 17px;
+    border: 1px solid grey;
+    float: left;
+    width: 40%;
+    background: #f1f1f1;
+}
+
+div.ysearch #myBtnPost {
+    float: left;
+    width: 100%;
+    padding: 10px;
+    background: #033991;
+    color: white;
+    font-size: 17px;
+    border: 1px solid #033991;
+    border-left: none;
+    cursor: pointer;
+}
+
+div.ysearch #myBtnAccept {
+    float: left;
+    width: 100%;
+    padding: 10px;
+    background: #033991;
+    color: white;
+    font-size: 17px;
+    border: 1px solid #033991;
+    border-left: none;
+    cursor: pointer;
+}
+
+div.ysearch #bttaddtomap {
+    float: left;
+    width: 20%;
+    padding: 10px;
+    background: #033991;
+    color: white;
+    font-size: 17px;
+    border: 1px solid #033991;
+    border-left: none;
+    cursor: pointer;
+}
+
+input#txtzipcode {
+    padding: 10px;
+    font-size: 17px;
+    border: 1px solid grey;
+    float: left;
+    width: 20%;
+    background: #f1f1f1;
+}
+
+
+
+div.ysearch #txtseach {
+    padding: 10px;
+    font-size: 17px;
+    border: 1px solid grey;
+    float: left;
+    width: 55%;
+    background: #f1f1f1;
+}
+
+div.ysearch #bttseachy {
+    float: left;
+    width: 25%;
+    padding: 10px;
+    background: #033991;
+    color: white;
+    font-size: 17px;
+    border: 1px solid #033991;
+    border-left: none;
+    cursor: pointer;
+}
+
+    div.ysearch #bttseachy:hover {
+        background: #033991;
+    }
+
+div.ysearch::after {
+    content: "";
+    clear: both;
+    display: table;
+}
+
+.searchA1 {
+    float: left;
+}
+
+.searchA2 {
+    float: right;
+}
+
+@media screen and (max-width: 736px) {
+    .searchA1 {
+        float: none;
+        text-align: center;
+        margin-bottom: 0rem;
+        margin-top: .8rem;
+    }
+
+    .searchA2 {
+        float: none;
+        display: contents;
+    }
+
+    #searchmenu {
+        padding: 0rem;
+        text-align: center;
+    }
+
+    div.ysearch #myBtnShowList {
+        margin-bottom: .1rem;
+    }
+}
+
+/*End search*/
+
+
+span#noteTitle a {
+    color: blue;
+    background: transparent;
+    display: contents;
+}
+
+.custom-file-upload {
+    display: inline-block;
+    padding: 8px 12px;
+    background-color: #f1f1f1;
+    color: #333;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+}
+
+    .custom-file-upload #FileUpload1 {
+        position: absolute;
+        top: 0;
+        right: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+span#lbdate {
+    display: block;
+    margin: .5rem 0;
+}
+
+div#ListViewAddrCatalog_itemPlaceholderContainer {
+    padding: 2rem 0.5rem;
+}
+
+p#createpage {
+    /*font-size: 22px;*/
+    font-family: system-ui;
+}
+
+form#form1 {
+    font-family: system-ui;
+}
+
+input.all-f-for-me {
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid gray;
+}
+
+span#ProYouLookFor {
+    color: #0054f0;
+}
+
+
+/*OM MAP*/
+
+
+ul#distanceList li {
+    cursor: pointer;
+}
+
+#distanceList {
+    list-style-type: none;
+    padding: 0;
+}
+
+    #distanceList li {
+        /*background-color: #f2f2f2;*/
+        padding: 10px;
+    }
+
+    #distanceList li {
+        /*background-color: #f2f2f2;*/
+        padding: 10px;
+        border-bottom: 1px solid white;
+        z-index: 3;
+    }
+
+
+        #distanceList li:hover {
+            /*background-color: #e0e0e0;*/
+            cursor: pointer;
+        }
+
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.map-container {
+    flex: 1 1 50%;
+    height: 400px;
+    margin-bottom: 20px;
+}
+
+.distance-list-container {
+    flex: 1 1 20%;
+    margin-bottom: 20px;
+    overflow-y: auto;
+}
+
+.content {
+    position: absolute;
+    bottom: 0;
+    background: rgb(0, 0, 0); /* Fallback color */
+    background: rgba(0, 0, 0, 0.5); /* Black background with 0.5 opacity */
+    color: #f1f1f1;
+    width: 100%;
+    padding: 20px;
+    min-height: 226px;
+}
+
+.FileUploadfirstimg {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: #dddddd;
+    color: #333;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    max-width: 320px;
+    text-align: center;
+}
+
+.containeruser a:hover {
+    background: none;
+}
+
+
+/*Comment icon*/
+.viewcomments {
+    font-weight: bold;
+    color: #656462;
+}
+
+/*comment icon*/
+
+.postshow {
+    background-color: transparent;
+    color: black;
+    border: 1px solid #e3dede;
+    border-radius: 0px;
+    /*line-height: 1.5rem;*/
+    font-weight: bold;
+}
+
+.newideapost {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.gmsg1 {
+    border-top: none;
+    margin-top: 0rem;
+}
+
+span#txtNoSmsThenAds img {
+    max-width: 945px;
+    padding-top: 0rem;
+    width: 100%;
+}
+
+span#txtNoSmsThenAds a {
+    padding-left: 0px;
+}
+
+    span#txtNoSmsThenAds a:hover {
+        background: transparent;
+    }
+
+
+/* The Close Button */
+.close {
+    color: red;
+    position: absolute;
+    top: -13px;
+    right: 0px /*25px*/;
+    font-size: 35px;
+    font-weight: bold;
+    z-index: 13;
+    display: none;
+}
+
+    .close:hover,
+    .close:focus {
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+.cursor {
+    cursor: pointer;
+}
+
+
+.timeDatePost {
+    display: none;
+}
+
+.close {
+    width: 30px;
+    height: 30px;
+    line-height: 26px; /* To vertically center the "x" */
+    text-align: center;
+    border-radius: 100%;
+    background-color: lightgray;
+    cursor: pointer;
+    font-size: 18px;
+    margin-top: .8rem;
+}
+
+    .close:hover {
+        background-color: lightgray; /* Optional: Change the background color on hover */
+    }
+
+
+
+
+
+@media screen and (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .map-container,
+    .distance-list-container {
+        flex: 1 1 auto;
+        z-index: 1;
+    }
+}
+
+
+.gmsg #txtNoSmsThenAds {
+    position: absolute;
+    bottom: 0;
+}
+
+
+
+
+
+@media screen and (min-width: 1500px) {
+    .postshow {
+        width: 23.7%;
+    }
+
+    .newideapost {
+        text-align: center;
+    }
+}
+
+@media (max-width: 1800px) {
+    .gmsg #txtNoSmsThenAds {
+        position: revert;
+        bottom: 0;
+    }
+}
+
+@media (max-width: 1500px) {
+    span#txtNoSmsThenAds {
+        display: none;
+    }
+
+    .gmsg #txtNoSmsThenAds {
+        position: revert;
+        bottom: 0;
+    }
+}
+
+/*END ON MAP*/
+
+
+input#bttshowfulllist {
+    margin-left: 0px;
+}
+
+@media screen and (min-width: 1180px) {
+    .img-list-col {
+        min-height: 260px;
+        height: 100%;
+        border: 1px solid gray;
+        margin: 1rem;
+    }
+
+    .postshow {
+        width: 18% /*23%*/;
+    }
+}
+
+@media screen and (max-width: 932px) {
+    #ListViewAddrCatalog_itemPlaceholderContainer {
+        display: block;
+    }
+
+    span.titlepostbyContactUsCatalog {
+        padding-bottom: 1rem;
+        display: block;
+    }
+
+    .image-item {
+        border: none;
+    }
+}
+
+@media screen and (max-width: 820px) {
+    .postshow {
+        width: 21%;
+    }
+
+    input#bttGenIQRCode {
+        width: 100%;
+    }
+}
+
+@media screen and (max-width: 735px) {
+    .w3-modal-content.w3-animate-zoom {
+        margin: auto;
+        max-width: 100% /*800px*/;
+        width: 100%;
+        height: auto; /*100%;*/
+
+        display: contents;
+        position: relative;
+        /*
+        display: block;
+        position: fixed;
+            */
+        max-height: 900px /*600px*/;
+    }
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .w3-modal-content.w3-animate-zoom {
+        -ms-overflow-style: none; /* IE and Edge */
+        scrollbar-width: none; /* Firefox */
+    }
+
+
+    .w3-modal-content.w3-animate-zoom {
+        overflow-y: auto;
+        overflow-x: hidden;
+        display: block;
+    }
+}
+
+/* Responsive layout - makes the three columns stack on top of each other instead of next to each other */
+@media screen and (max-width: 500px) {
+    .img-list-col {
+        width: 42.5%;
+        min-height: 200px;
+        border: 1px solid gray;
+        margin: 1rem;
+    }
+
+    input.postshow {
+        float: right;
+        font-size: 12px;
+    }
+
+    input#bttprivatesms {
+        float: left;
+        margin-left: 0;
+    }
+
+
+    input#bttcommend {
+        float: left;
+        margin-left: 0rem;
+        margin-right: .5rem;
+    }
+
+    .searchA3 {
+        margin: .5rem 0;
+    }
+}
+
+/* Responsive layout - makes the three columns stack on top of each other instead of next to each other */
+@media screen and (max-width: 768px) {
+    .view-img-col {
+        width: 100%;
+    }
+}
+
+@media screen and (max-width: 500px) {
+    .view-img-col {
+        width: 100%;
+    }
+
+    table#gv1 tr {
+        font-size: 15px;
+        padding: 0.3px;
+    }
+
+    table#privategv2 tr {
+        font-size: 15px;
+        padding: 0.3rem;
+    }
+}
+
+tr td:last-child {
+    display: none;
+}
+
+p.catart {
+    margin: .5rem 0;
+    margin-top: 0px;
+}
+
+a.catuserid {
+    line-height: 2.5;
+    padding: .5rem;
+}
+
+img.catuserpro {
+    float: left;
+}
+
+img.viewImageUserPro {
+    padding: .1rem;
+    border: 1px solid gray;
+    width: 40px;
+    border-radius: 100%;
+    height: 40px;
+    float: left;
+    margin-right: .3rem;
+}
+
+@media screen and (max-width: 768px) {
+    .modal-content-post {
+        position: relative;
+        display: block;
+        padding-top: 12rem;
+    }
+}
+
+@media screen and (max-width: 428px) {
+    button#subcommend {
+        width: 100%;
+        margin-top: 0;
+    }
+
+    input#bttpost {
+        width: 100%;
+        margin-top: 0;
+    }
+
+    .image-item {
+        display: contents;
+    }
+
+    span.titlepostbyContactUsCatalog {
+        padding: 0rem 0.5rem !important;
+        line-height: .9;
+    }
+
+    span.titlepostbyContactUsCatalog {
+        padding: 0rem 0.5rem;
+    }
+
+    .image-item img {
+        position: relative;
+        padding: .5rem 0rem !important;
+    }
+
+    div#ListViewAddrCatalog_itemPlaceholderContainer {
+        padding: 2rem 0rem;
+    }
+
+    table#gv1 th {
+        display: none;
+    }
+
+    table#gv1 {
+        display: inline-flex;
+    }
+
+    input#bttnewpost {
+        margin-left: 0px !important;
+        width: 48% !important;
+        display: block;
+    }
+
+    input#bttprivatesms {
+        width: 100%;
+    }
+
+    input#bttcommend {
+        display: block;
+        width: 48% !important;
+    }
+
+    input#bttshowfulllist {
+        width: 100%;
+    }
+
+    .image-view p {
+        display: none;
+    }
+
+    .image-view h1 {
+        padding-top: 1rem;
+        font-size: 40px !important;
+    }
+
+    span#noteTitle {
+        width: 100%;
+        display: block;
+        text-align: center;
+    }
+
+        span#noteTitle div {
+            width: 100%;
+            display: block;
+            text-align: center;
+        }
+}
+
+p#autogetzip {
+    font-size: 12px;
+    padding-top: .3rem;
+    padding-left: .3rem;
+}

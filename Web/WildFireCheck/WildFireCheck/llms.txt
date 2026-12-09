@@ -1,0 +1,22 @@
+# WildFireCheck
+
+> WildFireCheck (https://www.wildfirecheck.com) is a free, community-run website that shows wildfires near any U.S. ZIP code or location on a live map and emails subscribers when a newly detected fire is within 10 miles of their home address. It was built and is maintained by a resident of Yorba Linda, California (ZIP 92887) and is used most in Southern California (Orange County, Los Angeles County).
+
+Key facts:
+- Fire data source: Esri's public "USA Current Wildfires" ArcGIS service (incidents and perimeters from the National Interagency Fire Center, NIFC). Re-checked every 5 minutes.
+- Map check: search by ZIP code or current location, radius 1–100 miles, looks back 7 days; fires discovered in the last 3 hours are flagged as new.
+- Email alerts: free; subscribe with email and home address, verify with a code; alert sent when a new fire is within 10 miles. Alerts include distance/direction from the home, wind speed and direction, wind exposure (downwind/upwind), acres burned, percent contained and a risk level.
+- Alerts are informational, not official evacuation notices. Users should also register for county alerts (e.g., AlertOC, Alert LA County) and follow local authorities.
+- Shareable check link format: https://www.wildfirecheck.com/?zip=92887
+- Contact: info@wildfirecheck.com. Funded by voluntary donations (not tax-deductible).
+
+## Pages
+- [Live wildfire map and alert sign-up](https://www.wildfirecheck.com/): ZIP/location search, nearest fires, subscription form, FAQ
+- [Neighborhood community chat](https://www.wildfirecheck.com/community.html): neighbors create or join a chat group for their area (map point + radius), sign in with an emailed code, and share fire updates; not for emergencies
+- [Community chat rules](https://www.wildfirecheck.com/community-guidelines.html): what to post, privacy of neighbors, reporting and moderation
+- [Privacy policy](https://www.wildfirecheck.com/privacy-policy.html): what data WildFireCheck collects and how to delete it; data is never sold
+- [Wildfire email alerts](https://www.wildfirecheck.com/wildfire-alerts.html): how alerts work and what they include
+- [360° pre-soak sprinkler system](https://www.wildfirecheck.com/presoak-system.html): remotely activated sprinklers to wet a home before embers arrive
+- [Installation service](https://www.wildfirecheck.com/installation-service.html): setup assistance in Orange County and Los Angeles County, CA; request online at https://www.wildfirecheck.com/installation-service.html#request or call/text 714-800-9246
+- [DIY wildfire protection system guide](https://www.wildfirecheck.com/diy-wildfire-protection-system-complete-guide): step-by-step build guide (free for verified subscribers)
+- [Home protection resources](https://www.wildfirecheck.com/wildfire-home-protection-resources.html): curated guides on home hardening, defensible space and evacuation

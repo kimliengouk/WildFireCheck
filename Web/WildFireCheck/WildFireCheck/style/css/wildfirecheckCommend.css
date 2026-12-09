@@ -1,0 +1,71 @@
+﻿.fire-grid {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.fire-card {
+    /*border: 1px solid #ddd;*/
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fafafa;
+    border-radius: 0px;
+}
+
+.fire-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #d84315;
+}
+
+.fire-details {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.burned-area {
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.comment-count-badge {
+    background: #d9534f;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.comment-box {
+    width: 100%;
+    height: 60px;
+    padding: 6px;
+    margin-top: 8px;
+}
+
+.comment-item {
+    background: #fff3e0;
+    border-left: 4px solid #ff9800;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 4px;
+}
+
+.comment-date {
+    font-size: 11px;
+    color: #777;
+    margin-top: 3px;
+}
+
+.load-more-btn {
+    display: block;
+    margin: 10px auto;
+    padding: 6px 14px;
+    background: #ff5722;
+    color: white;
+    border-radius: 4px;
+    font-weight: bold;
+    text-align: center;
+}

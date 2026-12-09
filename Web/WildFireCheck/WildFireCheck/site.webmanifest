@@ -1,0 +1,14 @@
+{
+  "name": "WildFireCheck – Wildfire Map & Alerts",
+  "short_name": "WildFireCheck",
+  "description": "Check for wildfires near you and get free email alerts when a fire is detected near your home.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf7f3",
+  "theme_color": "#ee5a2b",
+  "icons": [
+    { "src": "/Media/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/Media/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
