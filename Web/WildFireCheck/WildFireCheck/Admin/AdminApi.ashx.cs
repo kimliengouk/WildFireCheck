@@ -872,18 +872,18 @@ namespace WildFireCheck
             if (code == 1045 || m.Contains("access denied"))
                 return "The database refused the username or password, or doesn't accept connections from this web server. Check the user and password in Web.config, " +
                        "and in your hosting control panel (MySQL Databases) that the user is added to the database with all privileges. If the database is on a different server, " +
-                       "add the web server's IP address under "Remote MySQL".";
+                       "add the web server's IP address under \"Remote MySQL\".";
             if (code == 1049 || m.Contains("unknown database"))
-                return "The database "" + b.Database + "" doesn't exist on that server. Check the database name in Web.config against your hosting control panel.";
+                return "The database \"" + b.Database + "\" doesn't exist on that server. Check the database name in Web.config against your hosting control panel.";
             if (code == 1040 || m.Contains("too many connections"))
-                return "The database server has reached its connection limit. It usually clears within a few minutes. Try "Reset connection pool", and if it keeps happening, ask your host to raise the limit.";
+                return "The database server has reached its connection limit. It usually clears within a few minutes. Try \"Reset connection pool\", and if it keeps happening, ask your host to raise the limit.";
             if (code == 1203 || m.Contains("max_user_connections"))
-                return "This database user has too many open connections (shared hosting often allows 15 to 25). Try "Reset connection pool"; if it keeps happening, ask your host what the limit is.";
+                return "This database user has too many open connections (shared hosting often allows 15 to 25). Try \"Reset connection pool\"; if it keeps happening, ask your host what the limit is.";
             if (m.Contains("unable to connect") || m.Contains("connect timeout") || m.Contains("timed out") || m.Contains("timeout expired") || code == 1042)
                 return "The web server couldn't reach the database server at " + b.Server + ":" + b.Port + ". The database server may be down or restarting, the address may have changed, " +
                        "or a firewall is blocking it. Check your hosting control panel or status page, and ask your host whether the MySQL server address (" + b.Server + ") is still correct.";
             if (m.Contains("ssl") || m.Contains("certificate"))
-                return "The secure (SSL) connection to the database failed. Try adding "SslMode=Preferred;" (or "SslMode=None;" if your host doesn't support SSL for MySQL) to the connection string in Web.config.";
+                return "The secure (SSL) connection to the database failed. Try adding \"SslMode=Preferred;\" (or \"SslMode=None;\" if your host doesn't support SSL for MySQL) to the connection string in Web.config.";
             return "Check that the database server is running, and that the server, database, user and password in Web.config match your hosting control panel.";
         }
 
