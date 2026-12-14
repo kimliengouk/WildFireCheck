@@ -30,8 +30,10 @@ namespace WildFireCheck
         public static string Host => S("Smtp:Host", "mail.wildfirecheck.com");
         public static int Port { get { int p; return int.TryParse(S("Smtp:Port", "587"), out p) ? p : 587; } }
         private static string User => S("Smtp:User", "info@wildfirecheck.com");
-        private static string Password => S("Smtp:Password", "utf8mb4");
+        private static string Password => S("Smtp:Password", "");
         private static bool EnableSsl => !"false".Equals(S("Smtp:EnableSsl", "true"), StringComparison.OrdinalIgnoreCase);
+        /// <summary>"direct" (default): the site's own SMTP login (SmtpDirect.cs). "builtin": .NET SmtpClient.</summary>
+        private static bool UseBuiltIn => "builtin".Equals(S("Smtp:Client", "direct"), StringComparison.OrdinalIgnoreCase);
         private static bool AllowNameMismatch => !"false".Equals(S("Smtp:AllowCertNameMismatch", "true"), StringComparison.OrdinalIgnoreCase);
 
         public static string FromAddress => S("Smtp:From", "info@wildfirecheck.com");
@@ -101,13 +103,23 @@ namespace WildFireCheck
                     mail.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(text ?? "", Encoding.UTF8, "text/plain"));
                     mail.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(html ?? "", Encoding.UTF8, "text/html"));
 
-                    using (var smtp = new SmtpClient(Host, Port))
+                    if (UseBuiltIn)
                     {
-                        smtp.Credentials = new NetworkCredential(User, Password);
-                        smtp.EnableSsl = EnableSsl;
-                        smtp.Timeout = 30000;
+                        using (var smtp = new SmtpClient(Host, Port))
+                        {
+                            smtp.Credentials = new NetworkCredential(User, Password);
+                            smtp.EnableSsl = EnableSsl;
+                            smtp.Timeout = 30000;
+                            _inSmtp = true;
+                            try { smtp.Send(mail); }
+                            finally { _inSmtp = false; }
+                        }
+                    }
+                    else
+                    {
+                        // Own SMTP conversation: logs in with PLAIN or LOGIN and reports the server's real answer
                         _inSmtp = true;
-                        try { smtp.Send(mail); }
+                        try { SmtpDirect.Send(mail, Host, Port, User, Password, EnableSsl, ValidateServerCertificate); }
                         finally { _inSmtp = false; }
                     }
                 }
