@@ -604,6 +604,7 @@
             var actions = '<button type="button" class="btn btn-dark" id="btnRemindAll"' + (eligible ? "" : " disabled") + ' title="Email a verification reminder to every pending subscriber who can be reminded now">' +
                 'Send all reminders (' + eligible + ')</button>' +
                 (IS_OWNER ? '<button type="button" class="btn" id="btnPolicy" title="Email all subscribers about a privacy policy update">Email policy update</button>' : "") +
+                '<button type="button" class="btn" id="btnRules" title="Move pending sign-ups to Unconfirmed after the reminders, and delete them later">Rules</button>' +
                 '<a class="btn" href="#removed" title="Subscribers who were removed or unsubscribed">Removal list</a>' +
                 '<a class="btn" id="btnSubCsv" href="' + API + '?action=subscribers&amp;format=csv" title="Downloads the columns that are shown">Export CSV</a>';
             var t = table("subscribers", rows, [
@@ -620,8 +621,10 @@
                     return '<a href="https://www.google.com/maps?q=' + la.toFixed(5) + "," + lo.toFixed(5) + '" target="_blank" rel="noopener" title="Open in Google Maps">' +
                         la.toFixed(4) + ", " + lo.toFixed(4) + '</a><div class="muted">' + esc(src) + "</div>";
                 } },
-                { key: "confirm_email", label: "Status", cls: "nowrap", sort: function (r) { return truthy(r.confirm_email) ? 1 : 0; }, html: function (r) {
+                { key: "confirm_email", label: "Status", cls: "nowrap", sort: function (r) { return truthy(r.confirm_email) ? 2 : r.unconfirmed ? 0 : 1; }, html: function (r) {
                     if (truthy(r.confirm_email)) return '<span class="tag ok">Verified</span>';
+                    if (r.unconfirmed) return '<span class="tag bad" title="Never confirmed after ' + esc(Number(r.reminder_count) || 0) + ' reminders. No more reminders are sent.">Unconfirmed</span>' +
+                        '<div class="muted">Since ' + esc(dayYear(r.unconfirmed_at)) + (r.delete_on ? " · deleted " + esc(dayYear(r.delete_on)) : "") + "</div>";
                     var n = Number(r.reminder_count) || 0;
                     var d = parseDate(r.reminder_sent_at + "Z");
                     return '<span class="tag wait">Pending</span>' + (n ? '<div class="muted" title="Last reminder ' + esc(fmtDate(r.reminder_sent_at + "Z", true)) + '">Reminded ' + n + "× · " + (d ? d.toLocaleDateString([], { month: "short", day: "numeric" }) : "") + "</div>" : "");
@@ -669,7 +672,8 @@
                 filters: [
                     { key: "all", label: "All subscribers" },
                     { key: "verified", label: "Verified", test: function (r) { return truthy(r.confirm_email); } },
-                    { key: "pending", label: "Pending verification", test: function (r) { return !truthy(r.confirm_email); } },
+                    { key: "pending", label: "Pending verification", test: function (r) { return !truthy(r.confirm_email) && !r.unconfirmed; } },
+                    { key: "unconfirmed", label: "Unconfirmed", test: function (r) { return !!r.unconfirmed; } },
                     { key: "notopened", label: "Last email not opened", test: function (r) { return r.last_status === "sent" && !r.last_opened_at && hoursSince(r.last_sent_at + "Z") > 48; } },
                     { key: "neveropened", label: "Never opened any email", test: function (r) { return Number(r.emails_sent) > 0 && !Number(r.emails_opened); } },
                     { key: "opened", label: "Opened last email", test: function (r) { return r.last_status === "sent" && !!r.last_opened_at; } },
@@ -702,6 +706,7 @@
                 var db = e.target.closest("[data-detail]");
                 if (db) { showSubscriber(db.getAttribute("data-detail")); return; }
                 if (e.target.closest("#btnPolicy")) { showPolicyDialog(); return; }
+                if (e.target.closest("#btnRules")) { showRulesDialog(); return; }
                 if (e.target.closest("#btnRemindAll")) {
                     var nn = rows.filter(remindEligible).length;
                     if (!window.confirm("Send a verification reminder to all " + nn + " pending subscriber" + (nn === 1 ? "" : "s") + " now?\n\n" +
@@ -743,6 +748,61 @@
             '</div><button type="button" class="icon-btn neutral" data-close aria-label="Close">Close</button></div><div class="adm-dialog-body">' + body + "</div></div>";
         if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
         return dlg;
+    }
+
+    function dayYear(s) { var d = parseDate(s + "Z"); return d ? d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : ""; }
+
+    // Rules: pending → Unconfirmed after the reminders, then deleted (SubscriberRules.cs; runs once a day)
+    function showRulesDialog() {
+        var dlg = adminDialog("rulesDialog", "Subscriber rules", "For sign-ups that never confirm their email address", '<div class="empty">Loading…</div>');
+        api("subrules").then(function (d) {
+            var dis = d.canEdit ? "" : " disabled", p = d.preview || {};
+            var numIn = function (name, v, min, max) { return '<input class="input input-num" type="number" name="' + name + '" value="' + esc(v) + '" min="' + min + '" max="' + max + '"' + dis + ">"; };
+            var last = d.lastRun ? "Last run " + esc(fmtDate(d.lastRun.at, true)) + " (" + esc(d.lastRun.by) + "): " + esc(d.lastRun.result) + "." : "Hasn't run yet.";
+            var body = '<form id="ruleForm">' +
+                '<label class="inline-check"><input type="checkbox" name="enabled" value="1"' + (d.enabled ? " checked" : "") + dis + "><span><b>Rule is on</b> (runs automatically once a day)</span></label>" +
+                '<div class="rule-step"><b>1. Move to Unconfirmed</b><p>A pending sign-up moves to the <b>Unconfirmed</b> category after ' + numIn("reminders", d.reminders, 1, 10) +
+                " reminders, " + numIn("graceDays", d.graceDays, 0, 90) + " days after the last one. It gets no more reminders. " +
+                "If the person confirms or signs up again, it leaves the category by itself.</p></div>" +
+                '<div class="rule-step"><b>2. Delete</b><p>Unconfirmed sign-ups are deleted after ' + numIn("deleteMonths", d.deleteMonths, 0, 60) +
+                ' months (0 = never) and added to the <a href="#removed">removal list</a>, which keeps a short record for 12 months.</p>' +
+                '<label class="inline-check"><input type="checkbox" name="notify" value="1"' + (d.notify ? " checked" : "") + dis + "> Email them once that their sign-up was removed and that they can sign up again (the privacy policy says we do)</label></div>" +
+                (p.error ? '<p class="form-msg is-err">' + esc(p.error) + "</p>" :
+                    '<div class="rule-now">Right now: <b>' + num(p.unconfirmed || 0) + "</b> Unconfirmed · <b>" + num(p.toMove || 0) + "</b> would move · <b>" + num(p.toDelete || 0) + "</b> would be deleted <span class=\"muted\">(saved settings)</span></div>") +
+                '<p class="muted">' + last + "</p>" +
+                (d.canEdit ? "" : '<p class="muted">Only the owner can change or run this rule.</p>') +
+                '<div class="dlg-foot"><span class="form-msg" id="ruleMsg" role="status"></span><button type="button" class="btn" data-close>Close</button>' +
+                (d.canEdit ? '<button type="button" class="btn" id="ruleRun">Run now</button><button type="submit" class="btn btn-dark">Save rule</button>' : "") +
+                "</div></form>";
+            dlg.querySelector(".adm-dialog-body").innerHTML = body;
+            if (!d.canEdit) return;
+            var f = dlg.querySelector("#ruleForm"), msg = dlg.querySelector("#ruleMsg"), run = dlg.querySelector("#ruleRun"), armed = false;
+            f.addEventListener("submit", function (e) {
+                e.preventDefault();
+                var b = f.querySelector('button[type="submit"]'); b.disabled = true;
+                api("saveSubRules", { post: {
+                    enabled: f.elements.enabled.checked ? "1" : "0", notify: f.elements.notify.checked ? "1" : "0",
+                    reminders: f.elements.reminders.value, graceDays: f.elements.graceDays.value, deleteMonths: f.elements.deleteMonths.value
+                } }).then(function (res) { toast(res.message, !res.ok); if (res.ok) showRulesDialog(); })
+                  .catch(function (err) { msg.className = "form-msg is-err"; msg.textContent = err.message; b.disabled = false; });
+            });
+            run.addEventListener("click", function () {
+                if ((p.toDelete || 0) > 0 && !armed) {
+                    armed = true; run.className = "btn btn-danger";
+                    run.textContent = "Confirm: delete " + num(p.toDelete) + " now";
+                    msg.className = "form-msg"; msg.textContent = "Uses the saved settings. Save first if you changed anything.";
+                    return;
+                }
+                run.disabled = true; run.textContent = "Running…";
+                api("runSubRules", { post: {} }).then(function (res) {
+                    toast(res.message, !res.ok);
+                    if (current === "subscribers") loadSubscribers();
+                    showRulesDialog();
+                }).catch(function (err) { msg.className = "form-msg is-err"; msg.textContent = err.message; run.disabled = false; run.textContent = "Run now"; });
+            });
+        }).catch(function (e) {
+            if (e.message !== "auth") dlg.querySelector(".adm-dialog-body").innerHTML = '<p class="form-msg is-err">' + esc(e.message) + "</p>";
+        });
     }
 
     // Remove: pending (never confirmed) sign-ups can be told why, with a link to sign up again
@@ -960,7 +1020,7 @@
     }
     // Same rules as the server's "Remind all pending" (so the button count matches)
     function remindEligible(r) {
-        if (truthy(r.confirm_email)) return false;
+        if (truthy(r.confirm_email) || r.unconfirmed) return false;
         if ((Number(r.reminder_count) || 0) >= 3) return false;
         if (r.reminder_sent_at && hoursSince(r.reminder_sent_at + "Z") < 24 * 7) return false;
         if (r.date_subscribe && hoursSince(r.date_subscribe) > 24 * 365) return false;

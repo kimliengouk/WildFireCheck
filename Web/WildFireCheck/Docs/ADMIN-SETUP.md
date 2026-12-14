@@ -108,6 +108,19 @@ Owners see "Admin users" in the sidebar.
   update. The subject and message can be edited; a "Read the privacy policy" button and an Unsubscribe link are added.
   People who turned emails off or unsubscribed are skipped. The date of the last send is shown so it isn't sent twice.
 
+## Subscribers → Rules: Unconfirmed category (2026-12-14)
+
+- **Rules** button on the Subscribers tab. One rule, on by default, runs once a day (with the daily clean-up) or with **Run now** (owners).
+- **Step 1, move to Unconfirmed**: a pending sign-up that has had 3 reminders (setting) moves to the **Unconfirmed** category
+  7 days (setting) after the last reminder. Unconfirmed sign-ups get no more reminders ("Send all reminders" skips them).
+  The Status column shows *Unconfirmed*, since when, and the delete date; the **Unconfirmed** filter lists them.
+- **Step 2, delete**: Unconfirmed sign-ups are deleted after 12 months (setting; 0 = never), added to the Removal list
+  (reason "Email not confirmed (deleted by rule)") and, if ticked, emailed once that they were removed and can sign up again.
+- If the person confirms, or signs up again (new verification code), they leave the category automatically with a fresh reminder count.
+- The dialog shows how many are Unconfirmed now, how many would move / be deleted, and the last run. "Run now" asks to confirm when it would delete anyone.
+- The privacy policy (Unconfirmed sign-ups) describes the default numbers. If you change them, update privacy-policy.html too.
+- Database: adds `unconfirmed_at` and `unconfirmed_code` to `users_subscribe` automatically (needs ALTER permission, like the reminder columns).
+
 ## Settings: Database connection (2026-12-09)
 
 - Shows the server, database and user from Web.config (never the password) and tests a fresh connection

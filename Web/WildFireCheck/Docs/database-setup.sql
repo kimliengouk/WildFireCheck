@@ -146,6 +146,8 @@ CREATE TABLE IF NOT EXISTS admin_users (
 -- Verification reminders (Admin -> Subscribers). The app adds these itself; run only if the app user cannot ALTER tables.
 -- If you get "Duplicate column name", it is already done.
 -- ALTER TABLE users_subscribe ADD COLUMN reminder_count INT NOT NULL DEFAULT 0, ADD COLUMN reminder_sent_at DATETIME NULL;
+-- Subscribers → Rules (Unconfirmed category, 2026-12-14); also added automatically by the site:
+-- ALTER TABLE users_subscribe ADD COLUMN unconfirmed_at DATETIME NULL, ADD COLUMN unconfirmed_code VARCHAR(100) NULL;
 
 -- Mobile apps (iPhone/Android). Created automatically with the chat tables; listed here for hosts that block CREATE.
 CREATE TABLE IF NOT EXISTS app_devices (

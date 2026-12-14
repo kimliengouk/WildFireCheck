@@ -413,3 +413,10 @@ table.dt .err-line { color: var(--danger); max-width: 240px; white-space: normal
 .db-recent { margin: 0; padding-left: 18px; font-size: .76rem; color: var(--muted); }
 .db-recent li { margin-bottom: 4px; word-break: break-word; }
 #dbCard .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* Subscribers → Rules dialog */
+.rule-step { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.rule-step p { margin: 6px 0 0; line-height: 1.9; }
+.input.input-num { display: inline-block; width: 72px; padding: 4px 8px; margin: 0 2px; text-align: center; }
+.rule-now { margin: 12px 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--bg-2, #f6f3ef); }
+.dlg-foot .form-msg { margin-right: auto; align-self: center; }

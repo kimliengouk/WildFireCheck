@@ -277,6 +277,7 @@
     <Compile Include="VisitorTracker.cs" />
     <Compile Include="SiteMailer.cs" />
     <Compile Include="SmtpDirect.cs" />
+    <Compile Include="SubscriberRules.cs" />
     <Compile Include="RequestGuard.cs" />
     <Compile Include="CommunityImages.cs" />
     <Compile Include="CommunityImage.ashx.cs">

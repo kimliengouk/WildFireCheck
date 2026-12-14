@@ -11,6 +11,7 @@ namespace WildFireCheck
     ///  • email delivery records (email_log: sent / opened / clicked) older than 13 months are deleted
     ///  • text of deleted community messages is erased 30 days after deletion
     ///  • expired community sign-in sessions and stale admin password links are removed
+    ///  • Subscribers → Rules: pending sign-ups move to Unconfirmed, and are deleted after 12 months (SubscriberRules.cs)
     /// Runs 10 minutes after start-up, then every 24 hours. Each step is independent; a missing table is skipped.
     /// </summary>
     public static class DataRetention
@@ -36,6 +37,7 @@ namespace WildFireCheck
                     conn.Open();
                     Step(conn, "visits", "DELETE FROM site_visits WHERE visit_time < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 13 MONTH)");
                     Step(conn, "email log", "DELETE FROM email_log WHERE sent_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 13 MONTH)");
+                    try { SubscriberRules.RunScheduled(conn); } catch (Exception ex) { AdminAuth.Log("Subscriber rule (daily): " + ex.Message); }
                     Step(conn, "removal list", "DELETE FROM subscriber_removals WHERE removed_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 12 MONTH)");
                     Step(conn, "deleted messages", "UPDATE chat_messages SET body = '' WHERE deleted = 1 AND body <> '' AND deleted_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");
                     Step(conn, "chat sessions", "DELETE FROM chat_sessions WHERE expires_at < UTC_TIMESTAMP()");

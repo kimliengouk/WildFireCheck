@@ -62,6 +62,8 @@ namespace WildFireCheck
                         case "policyemail": result = OwnerOnly(res) ?? PolicyEmail(req.Form["subject"], req.Form["message"], req.Form["pending"] == "1"); break;
                         case "remindsubscriber": result = RemindSubscriber(req.Form["email"]); break;
                         case "remindallpending": result = RemindAllPending(); break;
+                        case "savesubrules": result = OwnerOnly(res) ?? SaveSubRules(req.Form); break;
+                        case "runsubrules": result = OwnerOnly(res) ?? RunSubRules(); break;
                         case "emailhistory": result = EmailHistory(req.Form["email"]); break;
                         case "deleteupdate": result = DeleteUpdate(ctx, req.Form["fire"], req.Form["text"], req.Form["posted"]); break;
                         case "setrequeststatus": result = SetRequestStatus(ctx, req.Form["id"], req.Form["status"]); break;
@@ -115,6 +117,7 @@ namespace WildFireCheck
                     case "reminderstatus": Write(res, ReminderJob.Status()); break;
                     case "subscriber": Write(res, await SubscriberDetail(req.QueryString["email"])); break;
                     case "removed": using (var c = Open()) Write(res, SubscriberRemovals.List(c)); break;
+                    case "subrules": Write(res, SubRules()); break;
                     case "policystatus": Write(res, PolicyStatus()); break;
                     case "me": Write(res, Me()); break;
                     case "admins": Write(res, OwnerOnly(res) ?? AdminList()); break;
@@ -220,11 +223,31 @@ namespace WildFireCheck
 
         private List<Dictionary<string, object>> Subscribers()
         {
-            using (var c = Open()) { EnsureReminderColumns(c); SubscriberLocation.EnsureColumns(c); }
+            using (var c = Open())
+            {
+                EnsureReminderColumns(c); SubscriberLocation.EnsureColumns(c);
+                try { SubscriberRules.ResetReturning(c); } catch (Exception ex) { AdminAuth.Log("Subscriber rule reset: " + ex.Message); }
+            }
+            var rule = SubscriberRules.Load();
             var rows = Rows(@"SELECT s.*,
                     (SELECT COUNT(*) FROM wildfire_user_distance d WHERE d.email_address = s.email_address AND d.sent = 1) AS alerts_sent
                     FROM users_subscribe s ORDER BY s.date_subscribe DESC LIMIT 10000");
-            foreach (var r in rows) r.Remove("verify_email"); // never expose verification codes
+            foreach (var r in rows)
+            {
+                // Unconfirmed category (Subscribers → Rules): still the same sign-up that was moved
+                object ua, uc, vc;
+                r.TryGetValue("unconfirmed_at", out ua); r.TryGetValue("unconfirmed_code", out uc); r.TryGetValue("verify_email", out vc);
+                string ce = Convert.ToString(r.ContainsKey("confirm_email") ? r["confirm_email"] : null);
+                bool confirmed = ce == "1" || string.Equals(ce, "True", StringComparison.OrdinalIgnoreCase);
+                bool unconf = !confirmed && ua != null && string.Equals(Convert.ToString(uc), Convert.ToString(vc), StringComparison.Ordinal);
+                r["unconfirmed"] = unconf;
+                DateTime movedAt; // dates arrive as "yyyy-MM-dd HH:mm:ss" (UTC) from Rows()
+                if (unconf && rule.DeleteMonths > 0 &&
+                    DateTime.TryParseExact(Convert.ToString(ua), "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out movedAt))
+                    r["delete_on"] = movedAt.AddMonths(rule.DeleteMonths).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                r.Remove("verify_email"); // never expose verification codes
+                r.Remove("unconfirmed_code");
+            }
 
             // Email tracking (EmailTracker): totals + the latest email for each subscriber
             try
@@ -327,6 +350,7 @@ namespace WildFireCheck
                 sub = FirstRow(c, "SELECT * FROM users_subscribe WHERE email_address = @e LIMIT 1", P("@e", email));
                 if (sub.Count == 0) return new { ok = false, message = "Subscriber not found. They may have been removed." };
                 sub.Remove("verify_email"); // never shown
+                sub.Remove("unconfirmed_code");
 
                 alertTotals = FirstRow(c, @"SELECT COUNT(*) AS total, SUM(CASE WHEN sent = 1 THEN 1 ELSE 0 END) AS sent
                                            FROM wildfire_user_distance WHERE email_address = @e", P("@e", email));
@@ -390,6 +414,48 @@ namespace WildFireCheck
             return new { ok = true, count = to.Count, message = "Sending to " + to.Count + " subscriber" + (to.Count == 1 ? "" : "s") + " in the background (about " + Math.Max(1, to.Count * 2 / 60) + " min)." };
         }
 
+        // ------------------------------------------------------------------ subscriber rules (Unconfirmed category)
+        private object SubRules()
+        {
+            var cfg = SubscriberRules.Load();
+            Dictionary<string, object> preview;
+            using (var c = Open()) preview = SubscriberRules.Preview(c, cfg);
+            string last = SiteSettings.Get(SubscriberRules.KeyLastRun);
+            string[] lp = (last ?? "").Split(new[] { '|' }, 3);
+            return new
+            {
+                ok = true,
+                enabled = cfg.Enabled, reminders = cfg.Reminders, graceDays = cfg.GraceDays, deleteMonths = cfg.DeleteMonths, notify = cfg.Notify,
+                canEdit = _me.IsOwner,
+                preview,
+                lastRun = lp.Length == 3 ? new { at = lp[0], by = lp[1], result = lp[2] } : null
+            };
+        }
+
+        private object SaveSubRules(System.Collections.Specialized.NameValueCollection f)
+        {
+            var cfg = new SubscriberRules.Config
+            {
+                Enabled = f["enabled"] == "1",
+                Reminders = SubscriberRules.Int(f["reminders"], 3, 1, 10),
+                GraceDays = SubscriberRules.Int(f["graceDays"], 7, 0, 90),
+                DeleteMonths = SubscriberRules.Int(f["deleteMonths"], 12, 0, 60),
+                Notify = f["notify"] == "1"
+            };
+            SubscriberRules.Save(cfg, _me.Username);
+            AdminAuth.Log("Subscriber rule saved by " + _me.Username + ": " + (cfg.Enabled ? "on" : "off") + ", after " + cfg.Reminders + " reminders + " + cfg.GraceDays +
+                          " days, delete after " + (cfg.DeleteMonths == 0 ? "never" : cfg.DeleteMonths + " months") + ", notify " + (cfg.Notify ? "yes" : "no"));
+            return new { ok = true, message = "Rule saved." + (cfg.Enabled ? " It runs automatically once a day." : " It's switched off.") };
+        }
+
+        private object RunSubRules()
+        {
+            SubscriberRules.Result r;
+            using (var c = Open()) r = SubscriberRules.Run(c, SubscriberRules.Load(), _me.Username);
+            AdminAuth.Log("Subscriber rule run by " + _me.Username + ": " + r);
+            return new { ok = r.Error == null, message = r.Error == null ? "Done: " + r + "." : r.ToString() };
+        }
+
         // ------------------------------------------------------------------ verification reminders
         // Limits (so nobody gets spammed and the mail server isn't flagged):
         //   • one reminder per person per 24 hours (button), 7 days apart for "Remind all pending"
@@ -448,9 +514,9 @@ namespace WildFireCheck
             var list = new List<ReminderJob.Item>();
             using (var c = Open())
             {
-                if (!EnsureReminderColumns(c)) return new { ok = false, message = "Couldn't prepare the subscribers table (see App_Data/admin_log.txt)." };
+                if (!EnsureReminderColumns(c) || !SubscriberRules.EnsureColumns(c)) return new { ok = false, message = "Couldn't prepare the subscribers table (see App_Data/admin_log.txt)." };
                 using (var cmd = new MySqlCommand(@"SELECT email_address, verify_email, date_subscribe FROM users_subscribe
-                        WHERE (confirm_email IS NULL OR confirm_email = 0)
+                        WHERE (confirm_email IS NULL OR confirm_email = 0) AND unconfirmed_at IS NULL
                           AND reminder_count < @max
                           AND (reminder_sent_at IS NULL OR reminder_sent_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL @gap DAY))
                           AND (date_subscribe IS NULL OR date_subscribe >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL @age DAY))
