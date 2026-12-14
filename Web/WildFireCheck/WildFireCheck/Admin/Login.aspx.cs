@@ -56,8 +56,17 @@ namespace WildFireCheck
                 if (Request.QueryString["set"] == "1") lblInfo.Text = "Your password is saved. Sign in with it below.";
                 if (User != null && User.Identity.IsAuthenticated)
                 {
-                    Response.Redirect("~/Admin/", false);
-                    Context.ApplicationInstance.CompleteRequest();
+                    if (AdminAuth.Current(Context) != null)
+                    {
+                        Response.Redirect("~/Admin/", false);
+                        Context.ApplicationInstance.CompleteRequest();
+                        return;
+                    }
+                    // The sign-in cookie is valid but the account can't be checked (usually the database is unreachable).
+                    // Sign out here; redirecting back to /Admin/ would bounce between the two pages.
+                    FormsAuthentication.SignOut();
+                    lblError.Text = "Your admin account couldn't be checked, probably because the database isn't reachable. " +
+                                    "Sign in with the owner account from Web.config to open Settings and test the database connection.";
                 }
             }
         }

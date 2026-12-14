@@ -845,8 +845,12 @@ namespace WildFireCheck
             }
             catch (Exception ex)
             {
-                var my = ex as MySqlException ?? ex.InnerException as MySqlException;
-                int code = my == null ? 0 : my.Number;
+                int code = 0;
+                for (var e2 = ex; e2 != null && code == 0; e2 = e2.InnerException)
+                {
+                    var my = e2 as MySqlException;
+                    if (my != null) code = my.Number;
+                }
                 AdminAuth.Log("Database test by " + _me.Username + " FAILED (" + code + "): " + ex.Message);
                 return new
                 {

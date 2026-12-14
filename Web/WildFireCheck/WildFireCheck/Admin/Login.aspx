@@ -9,7 +9,7 @@
     <title>Admin sign in | WildFireCheck</title>
     <link rel="icon" href="/Media/wildfirecheckicon.ico" sizes="any" />
     <link rel="stylesheet" href="/style/css/wfc.css?v=20261026a" />
-    <link rel="stylesheet" href="/style/css/admin.css?v=20261209a" />
+    <link rel="stylesheet" href="/style/css/admin.css?v=20261214a" />
 </head>
 <body class="admin-auth">
     <form id="form1" runat="server" autocomplete="on">

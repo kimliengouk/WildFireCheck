@@ -79,9 +79,17 @@
         var qs = opts.query ? "&" + new URLSearchParams(opts.query).toString() : "";
         return fetch(API + "?action=" + encodeURIComponent(action) + qs, init).then(function (r) {
             var ct = r.headers.get("content-type") || "";
-            if (r.status === 401 || r.redirected || ct.indexOf("json") === -1) {
+            if (r.status === 401 || (r.redirected && /\/admin\/login\.aspx/i.test(r.url || ""))) {
                 window.location.href = "/Admin/Login.aspx?ReturnUrl=%2fAdmin%2f";
                 throw new Error("auth");
+            }
+            if (ct.indexOf("json") === -1) {
+                // Not a sign-out: the server sent an error page (database down, timeout, ...). Show it, don't reload.
+                return r.text().then(function (t) {
+                    var m = /<title>([^<]*)<\/title>/i.exec(t || "");
+                    var s = (m ? m[1] : String(t || "").replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 200);
+                    throw new Error("HTTP " + r.status + (s ? ": " + s : "") + " (the server didn't return data; if the database is down, use Test connection below)");
+                });
             }
             return r.json().then(function (j) {
                 if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
@@ -1451,7 +1459,14 @@
 
     /* ---------------- settings (owners) ---------------- */
     function loadSettings() {
-        return api("settings").then(function (d) {
+        return api("settings").catch(function (e) {
+            if (e.message === "auth") throw e;
+            mount(['<div class="panel-card settings-card" id="dbCard"><h2>Database connection</h2><div class="empty">Testing the connection…</div></div>' +
+                '<div class="panel-card"><b>Couldn\'t load the other settings.</b><div class="sub">' + esc(e.message) + "</div></div>"]);
+            testDb();
+            return null;
+        }).then(function (d) {
+            if (!d) return;
             var v = d.values || {}, eff = d.effective || {};
             var field = function (key, label, type, placeholder, help) {
                 var x = v[key] || {};
