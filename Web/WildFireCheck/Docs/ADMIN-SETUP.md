@@ -117,6 +117,9 @@ Owners see "Admin users" in the sidebar.
 - **Step 2, delete**: Unconfirmed sign-ups are deleted after 12 months (setting; 0 = never), added to the Removal list
   (reason "Email not confirmed (deleted by rule)") and, if ticked, emailed once that they were removed and can sign up again.
 - If the person confirms, or signs up again (new verification code), they leave the category automatically with a fresh reminder count.
+- **Manual move**: tick the checkbox on pending rows (the header box selects the whole page), then **Move to Unconfirmed**
+  (delete countdown starts that day) or **Move back to Pending** (fresh reminder count, so the rule doesn't move them straight back).
+  Verified subscribers have no checkbox and are never changed.
 - The dialog shows how many are Unconfirmed now, how many would move / be deleted, and the last run. "Run now" asks to confirm when it would delete anyone.
 - The privacy policy (Unconfirmed sign-ups) describes the default numbers. If you change them, update privacy-policy.html too.
 - Database: adds `unconfirmed_at` and `unconfirmed_code` to `users_subscribe` automatically (needs ALTER permission, like the reminder columns).

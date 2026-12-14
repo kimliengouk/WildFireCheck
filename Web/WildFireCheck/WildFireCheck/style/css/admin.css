@@ -420,3 +420,10 @@ table.dt .err-line { color: var(--danger); max-width: 240px; white-space: normal
 .input.input-num { display: inline-block; width: 72px; padding: 4px 8px; margin: 0 2px; text-align: center; }
 .rule-now { margin: 12px 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--bg-2, #f6f3ef); }
 .dlg-foot .form-msg { margin-right: auto; align-self: center; }
+
+/* Subscribers: row checkboxes + selection bar */
+.dt th.sel-col, .dt td.sel-col { width: 34px; padding-right: 0; text-align: center; }
+.dt .sel-col input { width: 16px; height: 16px; cursor: pointer; accent-color: #1d1d1f; }
+.bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #fff4e5; border: 1px solid #f3d3a8; }
+.bulk-bar b { margin-right: 4px; }
+.bulk-bar[hidden] { display: none; }

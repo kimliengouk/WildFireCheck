@@ -233,7 +233,7 @@
             var slice = list.slice(st.page * PAGE, st.page * PAGE + PAGE);
             var head = vis.map(function (c) {
                 var cls = (c.nosort ? "nosort" : "") + (st.sort === c.key ? " sorted" + (st.asc ? " asc" : "") : "");
-                return '<th data-k="' + esc(c.key) + '" class="' + cls + '" draggable="true" title="' + (c.nosort ? "" : "Click to sort. ") + 'Drag to move this column">' + esc(colLabel(c)) + "</th>";
+                return '<th data-k="' + esc(c.key) + '" class="' + cls + (c.headCls ? " " + c.headCls : "") + '" draggable="true" title="' + (c.nosort ? "" : "Click to sort. ") + 'Drag to move this column">' + (c.headHtml ? c.headHtml() : esc(colLabel(c))) + "</th>";
             }).join("");
             var body = slice.length ? slice.map(function (r) {
                 return "<tr>" + vis.map(function (c) { return '<td class="' + (c.cls || "") + '">' + (c.html ? c.html(r) : val(r[c.key])) + "</td>"; }).join("") + "</tr>";
@@ -607,7 +607,16 @@
                 '<button type="button" class="btn" id="btnRules" title="Move pending sign-ups to Unconfirmed after the reminders, and delete them later">Rules</button>' +
                 '<a class="btn" href="#removed" title="Subscribers who were removed or unsubscribed">Removal list</a>' +
                 '<a class="btn" id="btnSubCsv" href="' + API + '?action=subscribers&amp;format=csv" title="Downloads the columns that are shown">Export CSV</a>';
+            // Selection survives redraws (sort, filter, page); only pending / Unconfirmed rows can be selected
+            var alive = {}; rows.forEach(function (r) { alive[r.email_address] = 1; });
+            Object.keys(subSel).forEach(function (k) { if (!alive[k]) delete subSel[k]; });
             var t = table("subscribers", rows, [
+                { key: "_sel", label: "Select", nosort: true, cls: "sel-col", headCls: "sel-col",
+                  headHtml: function () { return '<input type="checkbox" class="sel-all" aria-label="Select all pending on this page" title="Select all pending on this page">'; },
+                  html: function (r) {
+                    if (truthy(r.confirm_email)) return "";
+                    return '<input type="checkbox" class="row-sel" data-sel="' + esc(r.email_address) + '" aria-label="Select ' + esc(r.email_address) + '"' + (subSel[r.email_address] ? " checked" : "") + ">";
+                } },
                 { key: "email_address", label: "Email", html: function (r) { return '<button type="button" class="link-btn" data-detail="' + esc(r.email_address) + '" title="Show details">' + esc(r.email_address) + "</button>"; } },
                 { key: "home_address", label: "Home address", cls: "wrap", hidden: true, html: function (r) { return val(r.home_address || r.update_home_address); } },
                 { key: "zipcode", label: "ZIP", cls: "nowrap" },
@@ -682,6 +691,7 @@
                 ],
                 actions: actions, empty: "No subscribers yet.",
                 onColumns: function (vis, host) {
+                    syncSel(host);
                     var a = host.querySelector("#btnSubCsv"); if (!a) return;
                     var keys = [];
                     vis.forEach(function (c) { (CSV_FOR[c.key] || []).forEach(function (k) { if (keys.indexOf(k) === -1) keys.push(k); }); });
@@ -689,7 +699,37 @@
                 }
             });
             var note = '<p class="adm-hint"><b>Email tracking:</b> <i>Sent</i> means your mail server accepted the email. <i>Opened</i> is an estimate: some mail apps block images (no open is recorded), and Apple Mail opens emails automatically. <i>Clicked</i> is reliable. No sender can see whether an email went to Spam; <i>Not opened</i> after 2 days is the best hint.</p>';
+            t.addEventListener("change", function (e) {
+                if (e.target.classList.contains("row-sel")) {
+                    var em = e.target.getAttribute("data-sel");
+                    if (e.target.checked) subSel[em] = 1; else delete subSel[em];
+                    syncSel(t);
+                } else if (e.target.classList.contains("sel-all")) {
+                    var on = e.target.checked;
+                    t.querySelectorAll(".row-sel").forEach(function (cb) {
+                        cb.checked = on;
+                        if (on) subSel[cb.getAttribute("data-sel")] = 1; else delete subSel[cb.getAttribute("data-sel")];
+                    });
+                    syncSel(t);
+                }
+            });
             t.addEventListener("click", function (e) {
+                var mv = e.target.closest("[data-bulk]");
+                if (mv) {
+                    var act = mv.getAttribute("data-bulk"), picked = Object.keys(subSel);
+                    if (act === "clear") { subSel = {}; t.querySelectorAll(".row-sel").forEach(function (cb) { cb.checked = false; }); syncSel(t); return; }
+                    var toUnc = act === "unconfirmed";
+                    if (!window.confirm(toUnc
+                        ? "Move " + picked.length + " selected subscriber" + (picked.length === 1 ? "" : "s") + " to Unconfirmed?\n\nThey get no more reminders and are deleted " + ruleMonthsText() + " from today, unless they confirm or sign up again first. Verified subscribers are skipped."
+                        : "Move " + picked.length + " selected subscriber" + (picked.length === 1 ? "" : "s") + " back to Pending?\n\nTheir reminder count starts again from 0.")) return;
+                    mv.disabled = true;
+                    api("moveUnconfirmed", { post: { emails: picked.join("\n"), to: toUnc ? "unconfirmed" : "pending" } }).then(function (res) {
+                        toast(res.message, !res.ok);
+                        subSel = {};
+                        loadSubscribers();
+                    }).catch(function (err) { toast(err.message, true); mv.disabled = false; });
+                    return;
+                }
                 var rb = e.target.closest("[data-remind]");
                 if (rb) {
                     var em = rb.getAttribute("data-remind");
@@ -723,12 +763,19 @@
                 if (b) { confirmRemove(b.getAttribute("data-del")); return; }
                 // Click anywhere else on a row: details
                 var tr = e.target.closest("tbody tr");
-                if (tr && !e.target.closest("a,button,input,select,label")) {
+                if (tr && !e.target.closest("a,button,input,select,label,.sel-col")) {
                     var dbtn = tr.querySelector("[data-detail]");
                     if (dbtn) showSubscriber(dbtn.getAttribute("data-detail"));
                 }
             });
+            var bulk = '<div class="bulk-bar" id="subBulk" hidden><b id="subBulkN"></b>' +
+                '<button type="button" class="btn btn-dark" data-bulk="unconfirmed">Move to Unconfirmed</button>' +
+                '<button type="button" class="btn" data-bulk="pending">Move back to Pending</button>' +
+                '<button type="button" class="link-btn" data-bulk="clear">Clear selection</button></div>';
+            t.querySelector(".toolbar").insertAdjacentHTML("afterend", bulk);
+            syncSel(t);
             mount(['<div class="remind-progress" id="remindProgress" hidden></div><div class="remind-progress" id="policyProgress" hidden></div>', t, note]);
+            api("subrules").then(function (d) { ruleMonths = d.deleteMonths; }).catch(function () { });
             api("reminderstatus").then(function (st) { if (st.running || (st.finishedAgoSec >= 0 && st.finishedAgoSec < 300)) watchReminders(); }).catch(function () { });
             if (IS_OWNER) api("policystatus").then(function (st) { if (st.job && (st.job.running || (st.job.finishedAgoSec >= 0 && st.job.finishedAgoSec < 300))) watchPolicy(); }).catch(function () { });
         });
@@ -750,12 +797,34 @@
         return dlg;
     }
 
+    var subSel = {}, ruleMonths = null;
+    // Selected-count bar and the header checkbox
+    function syncSel(host) {
+        var n = Object.keys(subSel).length, bar = host.querySelector("#subBulk");
+        if (bar) {
+            bar.hidden = n === 0;
+            host.querySelector("#subBulkN").textContent = n + " selected";
+            var picked = (cache.subscribers || []).filter(function (r) { return subSel[r.email_address]; });
+            bar.querySelector('[data-bulk="unconfirmed"]').disabled = !picked.some(function (r) { return !r.unconfirmed; });
+            bar.querySelector('[data-bulk="pending"]').disabled = !picked.some(function (r) { return r.unconfirmed; });
+        }
+        var all = host.querySelector(".sel-all"), boxes = host.querySelectorAll(".row-sel");
+        if (all) {
+            var on = Array.prototype.filter.call(boxes, function (cb) { return cb.checked; }).length;
+            all.checked = boxes.length > 0 && on === boxes.length;
+            all.indeterminate = on > 0 && on < boxes.length;
+            all.disabled = boxes.length === 0;
+        }
+    }
+    function ruleMonthsText() { return ruleMonths === 0 ? "never (deleting is off in Rules)" : (ruleMonths || 12) + " months"; }
+
     function dayYear(s) { var d = parseDate(s + "Z"); return d ? d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : ""; }
 
     // Rules: pending → Unconfirmed after the reminders, then deleted (SubscriberRules.cs; runs once a day)
     function showRulesDialog() {
         var dlg = adminDialog("rulesDialog", "Subscriber rules", "For sign-ups that never confirm their email address", '<div class="empty">Loading…</div>');
         api("subrules").then(function (d) {
+            ruleMonths = d.deleteMonths;
             var dis = d.canEdit ? "" : " disabled", p = d.preview || {};
             var numIn = function (name, v, min, max) { return '<input class="input input-num" type="number" name="' + name + '" value="' + esc(v) + '" min="' + min + '" max="' + max + '"' + dis + ">"; };
             var last = d.lastRun ? "Last run " + esc(fmtDate(d.lastRun.at, true)) + " (" + esc(d.lastRun.by) + "): " + esc(d.lastRun.result) + "." : "Hasn't run yet.";

@@ -64,6 +64,7 @@ namespace WildFireCheck
                         case "remindallpending": result = RemindAllPending(); break;
                         case "savesubrules": result = OwnerOnly(res) ?? SaveSubRules(req.Form); break;
                         case "runsubrules": result = OwnerOnly(res) ?? RunSubRules(); break;
+                        case "moveunconfirmed": result = MoveUnconfirmed(req.Form["emails"], req.Form["to"]); break;
                         case "emailhistory": result = EmailHistory(req.Form["email"]); break;
                         case "deleteupdate": result = DeleteUpdate(ctx, req.Form["fire"], req.Form["text"], req.Form["posted"]); break;
                         case "setrequeststatus": result = SetRequestStatus(ctx, req.Form["id"], req.Form["status"]); break;
@@ -446,6 +447,21 @@ namespace WildFireCheck
             AdminAuth.Log("Subscriber rule saved by " + _me.Username + ": " + (cfg.Enabled ? "on" : "off") + ", after " + cfg.Reminders + " reminders + " + cfg.GraceDays +
                           " days, delete after " + (cfg.DeleteMonths == 0 ? "never" : cfg.DeleteMonths + " months") + ", notify " + (cfg.Notify ? "yes" : "no"));
             return new { ok = true, message = "Rule saved." + (cfg.Enabled ? " It runs automatically once a day." : " It's switched off.") };
+        }
+
+        private object MoveUnconfirmed(string emails, string to)
+        {
+            var list = (emails ?? "").Split(new[] { '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(e => e.Trim()).Where(e => e.Length > 0 && e.Length <= 255).Distinct(StringComparer.OrdinalIgnoreCase).Take(1000).ToList();
+            if (list.Count == 0) return new { ok = false, message = "Select at least one pending subscriber." };
+            bool toUnc = to != "pending";
+            int n;
+            using (var c = Open()) n = SubscriberRules.MoveManual(c, list, toUnc);
+            AdminAuth.Log(_me.Username + " moved " + n + " of " + list.Count + " selected subscriber(s) " + (toUnc ? "to Unconfirmed" : "back to Pending"));
+            int skipped = list.Count - n;
+            string msg = n + " moved " + (toUnc ? "to Unconfirmed." : "back to Pending (fresh reminder count).") +
+                         (skipped > 0 ? " " + skipped + " skipped (" + (toUnc ? "verified or already Unconfirmed" : "not Unconfirmed") + ")." : "");
+            return new { ok = n > 0, message = msg };
         }
 
         private object RunSubRules()

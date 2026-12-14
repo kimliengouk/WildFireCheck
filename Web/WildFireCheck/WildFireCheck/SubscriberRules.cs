@@ -150,6 +150,31 @@ namespace WildFireCheck
             cmd.Parameters.AddWithValue("@m", Math.Max(1, cfg.DeleteMonths));
         }
 
+        // ------------------------------------------------------------------ manual (Subscribers tab checkboxes)
+        /// <summary>
+        /// Admin moves pending sign-ups to Unconfirmed (the delete countdown starts now), or back to Pending
+        /// (fresh reminder count, so the daily rule doesn't move them straight back). Verified subscribers are never touched.
+        /// </summary>
+        public static int MoveManual(MySqlConnection c, IList<string> emails, bool toUnconfirmed)
+        {
+            if (emails == null || emails.Count == 0 || !EnsureColumns(c)) return 0;
+            var names = new List<string>();
+            using (var cmd = new MySqlCommand { Connection = c })
+            {
+                for (int i = 0; i < emails.Count; i++)
+                {
+                    names.Add("@e" + i);
+                    cmd.Parameters.AddWithValue("@e" + i, emails[i]);
+                }
+                cmd.CommandText = toUnconfirmed
+                    ? "UPDATE users_subscribe SET unconfirmed_at = UTC_TIMESTAMP(), unconfirmed_code = verify_email WHERE " + Pending +
+                      " AND NOT (unconfirmed_at IS NOT NULL AND verify_email <=> unconfirmed_code) AND email_address IN (" + string.Join(",", names) + ")"
+                    : "UPDATE users_subscribe SET unconfirmed_at = NULL, unconfirmed_code = NULL, reminder_count = 0, reminder_sent_at = NULL WHERE " + Pending +
+                      " AND unconfirmed_at IS NOT NULL AND email_address IN (" + string.Join(",", names) + ")";
+                return cmd.ExecuteNonQuery();
+            }
+        }
+
         // ------------------------------------------------------------------ run
         /// <summary>Daily, from DataRetention (only when the rule is switched on).</summary>
         public static void RunScheduled(MySqlConnection c)

@@ -8,8 +8,8 @@
     <title>Admin | WildFireCheck</title>
     <link rel="icon" href="/Media/wildfirecheckicon.ico" sizes="any" />
     <link rel="stylesheet" href="/style/css/wfc.css?v=20261026a" />
-    <link rel="stylesheet" href="/style/css/admin.css?v=20261214b" />
-    <script src="/style/js/admin.js?v=20261214b" defer></script>
+    <link rel="stylesheet" href="/style/css/admin.css?v=20261214c" />
+    <script src="/style/js/admin.js?v=20261214c" defer></script>
 </head>
 <body class="admin" data-owner="<%= IsOwner ? "1" : "0" %>" data-builtin="<%= IsBuiltIn ? "1" : "0" %>">
     <aside class="adm-side" id="admSide">
