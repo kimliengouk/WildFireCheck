@@ -8,8 +8,8 @@
     <title>Admin | WildFireCheck</title>
     <link rel="icon" href="/Media/wildfirecheckicon.ico" sizes="any" />
     <link rel="stylesheet" href="/style/css/wfc.css?v=20261026a" />
-    <link rel="stylesheet" href="/style/css/admin.css?v=20261214c" />
-    <script src="/style/js/admin.js?v=20261214c" defer></script>
+    <link rel="stylesheet" href="/style/css/admin.css?v=20261217a" />
+    <script src="/style/js/admin.js?v=20261217a" defer></script>
 </head>
 <body class="admin" data-owner="<%= IsOwner ? "1" : "0" %>" data-builtin="<%= IsBuiltIn ? "1" : "0" %>">
     <aside class="adm-side" id="admSide">
@@ -27,6 +27,9 @@
             <a href="#subscribers" data-view="subscribers">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                 Subscribers</a>
+            <a href="#schedule" data-view="schedule">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v3l2 1"/></svg>
+                Schedule</a>
             <a href="#requests" data-view="requests">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>
                 Install requests <span class="adm-badge new" id="navRequests" hidden>0</span></a>

@@ -22,6 +22,7 @@
         wildfires: { title: "Wildfires", every: 120000, load: loadWildfires },
         subscribers: { title: "Subscribers", every: 0, load: loadSubscribers },
         removed: { title: "Removal list", every: 0, load: loadRemoved, nav: "subscribers" },
+        schedule: { title: "Reminder schedule", every: 0, load: loadSchedule },
         requests: { title: "Install requests", every: 60000, load: loadRequests },
         community: { title: "Community", every: 60000, load: loadCommunity },
         alerts: { title: "Alerts sent", every: 120000, load: loadAlerts },
@@ -795,6 +796,101 @@
             '</div><button type="button" class="icon-btn neutral" data-close aria-label="Close">Close</button></div><div class="adm-dialog-body">' + body + "</div></div>";
         if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
         return dlg;
+    }
+
+    /* ---------------- Schedule (ReminderSchedule.cs) ---------------- */
+    var schedPoll = null;
+    function slotText(s) { // "yyyy-MM-dd HH:mm" in Pacific time, shown as written
+        var d = parseDate(s); if (!d) return "—";
+        return d.toLocaleString([], { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    function loadSchedule() {
+        if (schedPoll) { clearTimeout(schedPoll); schedPoll = null; }
+        return api("schedule").then(function (d) {
+            var dis = d.canEdit ? "" : " disabled", dates = (d.dates || []).slice();
+            var numIn = function (name, v, min, max) { return '<input class="input input-num" type="number" name="' + name + '" value="' + esc(v) + '" min="' + min + '" max="' + max + '"' + dis + ">"; };
+            var form = '<div class="panel-card"><h2>Reminder schedule</h2>' +
+                '<p class="sub">Sends verification reminders to pending sign-ups automatically. Times are Pacific time (' + esc(d.zone) + ").</p>" +
+                '<form id="schedForm">' +
+                '<label class="inline-check"><input type="checkbox" name="enabled" value="1"' + (d.enabled ? " checked" : "") + dis + "><span><b>Schedule is on</b></span></label>" +
+                '<div class="rule-step"><b>When</b>' +
+                '<label class="sched-opt"><input type="radio" name="mode" value="interval"' + (d.mode !== "dates" ? " checked" : "") + dis + "><span>Every " + numIn("everyDays", d.everyDays, 1, 60) +
+                ' days, starting <input class="input input-date" type="date" name="start" value="' + esc(d.start) + '"' + dis + "></span></label>" +
+                '<label class="sched-opt"><input type="radio" name="mode" value="dates"' + (d.mode === "dates" ? " checked" : "") + dis + "><span>On these dates:</span></label>" +
+                '<div class="sched-dates"><div id="schedChips" class="chips"></div>' +
+                (d.canEdit ? '<input class="input input-date" type="date" id="schedAddDate"><button type="button" class="btn" id="schedAddBtn">Add date</button>' : "") + "</div>" +
+                '<p>At <input class="input input-time" type="time" name="time" value="' + esc(d.time) + '"' + dis + "> " + esc(d.zone) + "</p></div>" +
+                '<div class="rule-step"><b>Limit</b><p>Send at most ' + numIn("maxReminders", d.maxReminders, 1, 10) + " reminders per person. " +
+                "If they still haven't confirmed " + numIn("graceDays", d.graceDays, 0, 90) + " days after the last one, move them to <b>Unconfirmed</b> (no more reminders; deleted after the time set in Subscribers → Rules).</p></div>" +
+                '<div class="dlg-foot"><span class="form-msg" id="schedMsg" role="status"></span>' +
+                (d.canEdit ? '<button type="button" class="btn" id="schedRun" title="Move anyone past the limit, then send reminders to everyone due, right now">Run now</button><button type="submit" class="btn btn-dark">Save schedule</button>' : '<span class="muted">Only the owner can change the schedule.</span>') +
+                "</div></form></div>";
+
+            var byN = {}; (d.counts || []).forEach(function (x) { byN[x.reminders] = x.count; });
+            var pills = "";
+            for (var i = 0; i <= d.maxReminders; i++)
+                pills += '<div class="stat-pill' + (i === d.maxReminders ? " warn" : "") + '"><b>' + num(byN[i] || 0) + "</b><span>" + (i === d.maxReminders ? i + "+ reminders (limit)" : i + " reminder" + (i === 1 ? "" : "s")) + "</span></div>";
+            pills += '<div class="stat-pill bad"><b>' + num(d.unconfirmed) + "</b><span>Unconfirmed</span></div>";
+            var j = d.job || {};
+            var status = '<div class="panel-card"><h2>Status</h2>' +
+                '<div class="sched-next">' + (d.enabled
+                    ? (d.next ? "Next run: <b>" + esc(slotText(d.next)) + " " + esc(d.zone) + "</b>" : "No upcoming dates. Add a date to keep the schedule going.")
+                    : "Schedule is <b>off</b>.") +
+                (d.lastSlot ? ' <span class="muted">· last scheduled run ' + esc(slotText(d.lastSlot)) + "</span>" : "") + "</div>" +
+                (j.running ? '<div class="remind-progress"><b>Sending reminders…</b> ' + num(j.sent) + " sent" + (j.failed ? ", " + num(j.failed) + " failed" : "") + " of " + num(j.total) + "</div>" : "") +
+                '<p class="sub">Pending sign-ups by reminders received:</p><div class="stat-pills">' + pills + "</div>" +
+                '<p class="sub">If it ran now: <b>' + num(d.readyToMove) + "</b> would move to Unconfirmed · <b>" + num(d.dueNow) + "</b> would get a reminder.</p></div>";
+
+            var hist = (d.history || []).map(function (h) {
+                return "<tr><td class=\"nowrap\">" + esc(fmtDate(h.At + "Z", true)) + "</td><td>" + (h.Slot ? "Schedule" : "Run now (" + esc(h.By) + ")") + "</td>" +
+                    '<td class="num">' + num(h.Moved) + '</td><td class="num">' + num(h.Queued) + '</td><td class="num">' + num(h.Sent) + '</td><td class="num">' + (h.Failed ? '<span class="tag bad">' + num(h.Failed) + "</span>" : "0") + "</td>" +
+                    "<td>" + esc(h.Note || "") + "</td></tr>";
+            }).join("");
+            var history = '<div class="panel-card"><h2>History</h2><div class="table-wrap"><table class="dt"><thead><tr><th>When</th><th>Trigger</th><th class="num">Moved to Unconfirmed</th><th class="num">Reminders queued</th><th class="num">Sent</th><th class="num">Failed</th><th>Note</th></tr></thead><tbody>' +
+                (hist || '<tr><td colspan="7" class="empty">No runs yet.</td></tr>') + "</tbody></table></div></div>";
+
+            mount([form, status, history]);
+            if (j.running && current === "schedule") schedPoll = setTimeout(loadSchedule, 5000);
+
+            var chips = $("schedChips");
+            function drawChips() {
+                chips.innerHTML = dates.length ? dates.map(function (x) {
+                    return '<span class="chip">' + esc(new Date(x + "T12:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" })) + (d.canEdit ? ' <button type="button" class="chip-x" data-rm="' + esc(x) + '" aria-label="Remove ' + esc(x) + '">×</button>' : "") + "</span>";
+                }).join("") : '<span class="muted">No dates yet.</span>';
+            }
+            drawChips();
+            if (!d.canEdit) return;
+            chips.addEventListener("click", function (e) {
+                var b = e.target.closest("[data-rm]"); if (!b) return;
+                dates = dates.filter(function (x) { return x !== b.getAttribute("data-rm"); }); drawChips();
+            });
+            $("schedAddBtn").addEventListener("click", function () {
+                var v = $("schedAddDate").value; if (!v) return;
+                if (dates.indexOf(v) === -1) { dates.push(v); dates.sort(); }
+                $("schedAddDate").value = ""; drawChips();
+                document.querySelector('#schedForm input[name="mode"][value="dates"]').checked = true;
+            });
+            var f = $("schedForm"), msg = $("schedMsg");
+            f.addEventListener("submit", function (e) {
+                e.preventDefault();
+                var b = f.querySelector('button[type="submit"]'); b.disabled = true;
+                api("saveSchedule", { post: {
+                    enabled: f.elements.enabled.checked ? "1" : "0",
+                    mode: f.querySelector('input[name="mode"]:checked').value,
+                    everyDays: f.elements.everyDays.value, start: f.elements.start.value, time: f.elements.time.value,
+                    dates: dates.join(","), maxReminders: f.elements.maxReminders.value, graceDays: f.elements.graceDays.value
+                } }).then(function (res) {
+                    toast(res.message, !res.ok);
+                    if (res.ok) loadSchedule(); else { msg.className = "form-msg is-err"; msg.textContent = res.message; b.disabled = false; }
+                }).catch(function (err) { msg.className = "form-msg is-err"; msg.textContent = err.message; b.disabled = false; });
+            });
+            $("schedRun").addEventListener("click", function () {
+                if (!window.confirm("Run the reminder schedule now?\n\nThis moves anyone past the limit to Unconfirmed, then emails a reminder to the " + d.dueNow + " pending sign-up" + (d.dueNow === 1 ? "" : "s") + " who are due (uses the saved settings).")) return;
+                var rb = $("schedRun"); rb.disabled = true; rb.textContent = "Running…";
+                api("runSchedule", { post: {} }).then(function (res) { toast(res.message, !res.ok); loadSchedule(); })
+                    .catch(function (err) { toast(err.message, true); rb.disabled = false; rb.textContent = "Run now"; });
+            });
+        });
     }
 
     var subSel = {}, ruleMonths = null;

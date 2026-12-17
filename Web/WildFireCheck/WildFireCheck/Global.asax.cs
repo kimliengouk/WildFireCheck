@@ -56,6 +56,9 @@ namespace WildFireCheck
             // Daily privacy clean-up (old visit stats, deleted chat text, expired sessions) – see DataRetention.cs
             DataRetention.Start();
 
+            // Admin → Schedule: automatic verification reminders (every N days or on chosen dates) – see ReminderSchedule.cs
+            ReminderSchedule.Start();
+
             // 3. TASK 1: Save/Update Wildfires from ArcGIS (Every 5 minutes)
             // Starts immediately (0)
             _wildfireTimer = new Timer(async (state) =>
@@ -221,6 +224,7 @@ namespace WildFireCheck
 
         void Application_End(object sender, EventArgs e)
         {
+            ReminderSchedule.Stop();
             _wildfireTimer?.Dispose();
             _resetTimer?.Dispose();
             _alertTimer?.Dispose();

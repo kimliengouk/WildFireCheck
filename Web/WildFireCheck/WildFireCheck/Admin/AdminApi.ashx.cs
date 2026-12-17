@@ -64,6 +64,8 @@ namespace WildFireCheck
                         case "remindallpending": result = RemindAllPending(); break;
                         case "savesubrules": result = OwnerOnly(res) ?? SaveSubRules(req.Form); break;
                         case "runsubrules": result = OwnerOnly(res) ?? RunSubRules(); break;
+                        case "saveschedule": result = OwnerOnly(res) ?? SaveSchedule(req.Form); break;
+                        case "runschedule": result = OwnerOnly(res) ?? RunScheduleNow(); break;
                         case "moveunconfirmed": result = MoveUnconfirmed(req.Form["emails"], req.Form["to"]); break;
                         case "emailhistory": result = EmailHistory(req.Form["email"]); break;
                         case "deleteupdate": result = DeleteUpdate(ctx, req.Form["fire"], req.Form["text"], req.Form["posted"]); break;
@@ -119,6 +121,7 @@ namespace WildFireCheck
                     case "subscriber": Write(res, await SubscriberDetail(req.QueryString["email"])); break;
                     case "removed": using (var c = Open()) Write(res, SubscriberRemovals.List(c)); break;
                     case "subrules": Write(res, SubRules()); break;
+                    case "schedule": Write(res, ScheduleStatus()); break;
                     case "policystatus": Write(res, PolicyStatus()); break;
                     case "me": Write(res, Me()); break;
                     case "admins": Write(res, OwnerOnly(res) ?? AdminList()); break;
@@ -449,6 +452,95 @@ namespace WildFireCheck
             return new { ok = true, message = "Rule saved." + (cfg.Enabled ? " It runs automatically once a day." : " It's switched off.") };
         }
 
+        // ------------------------------------------------------------------ Schedule tab (ReminderSchedule.cs)
+        private object ScheduleStatus()
+        {
+            var c = ReminderSchedule.Load();
+            var rule = SubscriberRules.Load();
+            var now = ReminderSchedule.NowLocal;
+            var next = c.Enabled ? ReminderSchedule.NextSlot(c, now) : null;
+            var counts = new List<object>();
+            int unconfirmed = 0, dueNow = 0, readyToMove = 0;
+            using (var conn = Open())
+            {
+                if (EnsureReminderColumns(conn) && SubscriberRules.EnsureColumns(conn))
+                {
+                    SubscriberRules.ResetReturning(conn);
+                    // Pending (not Unconfirmed) by number of reminders received; everything at or above the maximum is one group
+                    using (var cmd = new MySqlCommand(@"SELECT LEAST(reminder_count, @max) AS n, COUNT(*) AS c FROM users_subscribe
+                            WHERE (confirm_email IS NULL OR confirm_email = 0) AND unconfirmed_at IS NULL GROUP BY LEAST(reminder_count, @max) ORDER BY n", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@max", rule.Reminders);
+                        using (var rd = cmd.ExecuteReader())
+                            while (rd.Read()) counts.Add(new { reminders = Convert.ToInt32(rd["n"]), count = Convert.ToInt32(rd["c"]) });
+                    }
+                    using (var cmd = new MySqlCommand("SELECT COUNT(*) FROM users_subscribe WHERE (confirm_email IS NULL OR confirm_email = 0) AND unconfirmed_at IS NOT NULL", conn))
+                        unconfirmed = Convert.ToInt32(cmd.ExecuteScalar());
+                    dueNow = ReminderJob.Pending(conn, rule.Reminders, ReminderSchedule.GapHours(c), ReminderMaxAgeDays, ReminderBatchMax).Count;
+                    var pv = SubscriberRules.Preview(conn, rule);
+                    object tm; if (pv.TryGetValue("toMove", out tm)) readyToMove = Convert.ToInt32(tm);
+                }
+            }
+            return new
+            {
+                ok = true,
+                canEdit = _me.IsOwner,
+                enabled = c.Enabled, mode = c.Mode, everyDays = c.EveryDays, time = c.Time, start = c.Start, dates = c.Dates,
+                maxReminders = rule.Reminders, graceDays = rule.GraceDays,
+                zone = ReminderSchedule.ZoneName,
+                now = now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+                next = next.HasValue ? next.Value.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) : null,
+                lastSlot = SiteSettings.Get(ReminderSchedule.KeyLastSlot),
+                counts, unconfirmed, dueNow, readyToMove,
+                job = ReminderJob.Status(),
+                history = ReminderSchedule.History()
+            };
+        }
+
+        private object SaveSchedule(System.Collections.Specialized.NameValueCollection f)
+        {
+            var c = new ReminderSchedule.Config
+            {
+                Enabled = f["enabled"] == "1",
+                Mode = f["mode"] == "dates" ? "dates" : "interval",
+                EveryDays = SubscriberRules.Int(f["everyDays"], 3, 1, 60),
+                Time = ReminderSchedule.CleanTime(f["time"]),
+                Start = ReminderSchedule.CleanDate(f["start"]),
+                Dates = ReminderSchedule.ParseDates(f["dates"])
+            };
+            if (c.Time == null) return new { ok = false, message = "Enter a time like 09:00." };
+            if (c.Mode == "interval" && c.Start == null) return new { ok = false, message = "Pick a start date." };
+            if (c.Mode == "dates" && c.Dates.Count == 0) return new { ok = false, message = "Add at least one date." };
+            ReminderSchedule.Save(c, _me.Username);
+
+            // Maximum reminders / days before moving: same settings as Subscribers → Rules
+            var rule = SubscriberRules.Load();
+            rule.Reminders = SubscriberRules.Int(f["maxReminders"], rule.Reminders, 1, 10);
+            rule.GraceDays = SubscriberRules.Int(f["graceDays"], rule.GraceDays, 0, 90);
+            SubscriberRules.Save(rule, _me.Username);
+
+            // Start counting from now: a time slot that has already passed doesn't fire the moment the schedule is saved
+            var latest = ReminderSchedule.LatestSlot(ReminderSchedule.Load(), ReminderSchedule.NowLocal);
+            if (latest.HasValue)
+            {
+                string key = latest.Value.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                if (string.Compare(SiteSettings.Get(ReminderSchedule.KeyLastSlot) ?? "", key, StringComparison.Ordinal) < 0)
+                    SiteSettings.Save(new Dictionary<string, string> { { ReminderSchedule.KeyLastSlot, key } }, _me.Username);
+            }
+            AdminAuth.Log("Reminder schedule saved by " + _me.Username + ": " + (c.Enabled ? "on" : "off") + ", " +
+                          (c.Mode == "dates" ? "dates " + string.Join(",", c.Dates) : "every " + c.EveryDays + " days from " + c.Start) + " at " + c.Time +
+                          ", max " + rule.Reminders + " reminders, move after " + rule.GraceDays + " days");
+            return new { ok = true, message = c.Enabled ? "Schedule saved and on." : "Schedule saved (off)." };
+        }
+
+        private object RunScheduleNow()
+        {
+            if (ReminderJob.Running) return new { ok = false, message = "Reminders are already being sent. Check the progress below." };
+            var r = ReminderSchedule.RunNow(_me.Username, null);
+            if (r.Note != null && r.Note.StartsWith("Failed")) return new { ok = false, message = r.Note };
+            return new { ok = true, message = r.Moved + " moved to Unconfirmed. " + (r.Queued > 0 ? "Sending " + r.Queued + " reminder" + (r.Queued == 1 ? "" : "s") + " in the background." : "Nobody due for a reminder.") };
+        }
+
         private object MoveUnconfirmed(string emails, string to)
         {
             var list = (emails ?? "").Split(new[] { '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
@@ -527,32 +619,14 @@ namespace WildFireCheck
         private object RemindAllPending()
         {
             if (ReminderJob.Running) return new { ok = false, message = "Reminders are already being sent. Check the progress bar." };
-            var list = new List<ReminderJob.Item>();
+            List<ReminderJob.Item> list;
+            int max = SubscriberRules.Load().Reminders;
             using (var c = Open())
             {
                 if (!EnsureReminderColumns(c) || !SubscriberRules.EnsureColumns(c)) return new { ok = false, message = "Couldn't prepare the subscribers table (see App_Data/admin_log.txt)." };
-                using (var cmd = new MySqlCommand(@"SELECT email_address, verify_email, date_subscribe FROM users_subscribe
-                        WHERE (confirm_email IS NULL OR confirm_email = 0) AND unconfirmed_at IS NULL
-                          AND reminder_count < @max
-                          AND (reminder_sent_at IS NULL OR reminder_sent_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL @gap DAY))
-                          AND (date_subscribe IS NULL OR date_subscribe >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL @age DAY))
-                        ORDER BY date_subscribe DESC LIMIT @lim", c))
-                {
-                    cmd.Parameters.AddWithValue("@max", ReminderMaxCount);
-                    cmd.Parameters.AddWithValue("@gap", ReminderBulkGapDays);
-                    cmd.Parameters.AddWithValue("@age", ReminderMaxAgeDays);
-                    cmd.Parameters.AddWithValue("@lim", ReminderBatchMax);
-                    using (var rd = cmd.ExecuteReader())
-                        while (rd.Read())
-                            list.Add(new ReminderJob.Item
-                            {
-                                Email = rd["email_address"].ToString(),
-                                Code = rd["verify_email"] == DBNull.Value ? "" : rd["verify_email"].ToString(),
-                                Subscribed = rd["date_subscribe"] == DBNull.Value ? null : rd["date_subscribe"]
-                            });
-                }
+                list = ReminderJob.Pending(c, max, ReminderBulkGapDays * 24, ReminderMaxAgeDays, ReminderBatchMax);
             }
-            if (list.Count == 0) return new { ok = false, message = "Nobody to remind right now. Everyone pending was reminded in the last " + ReminderBulkGapDays + " days, already got " + ReminderMaxCount + " reminders, or signed up over a year ago." };
+            if (list.Count == 0) return new { ok = false, message = "Nobody to remind right now. Everyone pending was reminded in the last " + ReminderBulkGapDays + " days, already got " + max + " reminders, or signed up over a year ago." };
             ReminderJob.Start(list, _me.Username);
             return new { ok = true, count = list.Count, message = "Sending " + list.Count + " reminder" + (list.Count == 1 ? "" : "s") + " in the background (about " + Math.Max(1, list.Count * 3 / 60) + " min)." };
         }
@@ -1417,7 +1491,38 @@ namespace WildFireCheck
                              finishedAgoSec = _finishedUtc == DateTime.MinValue ? -1 : (int)(DateTime.UtcNow - _finishedUtc).TotalSeconds };
         }
 
-        public static void Start(List<Item> items, string by)
+        /// <summary>Pending sign-ups due for a reminder: not Unconfirmed, below the maximum, none in the last <paramref name="gapHours"/>.</summary>
+        public static List<Item> Pending(MySqlConnection c, int maxCount, int gapHours, int maxAgeDays, int limit)
+        {
+            var list = new List<Item>();
+            if (!AdminApi.EnsureReminderColumns(c) || !SubscriberRules.EnsureColumns(c)) throw new InvalidOperationException("Couldn't prepare the subscribers table (see App_Data/admin_log.txt).");
+            using (var cmd = new MySqlCommand(@"SELECT email_address, verify_email, date_subscribe FROM users_subscribe
+                    WHERE (confirm_email IS NULL OR confirm_email = 0) AND unconfirmed_at IS NULL
+                      AND reminder_count < @max
+                      AND (reminder_sent_at IS NULL OR reminder_sent_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL @gap HOUR))
+                      AND (date_subscribe IS NULL OR date_subscribe >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL @age DAY))
+                    ORDER BY date_subscribe DESC LIMIT @lim", c))
+            {
+                cmd.Parameters.AddWithValue("@max", maxCount);
+                cmd.Parameters.AddWithValue("@gap", gapHours);
+                cmd.Parameters.AddWithValue("@age", maxAgeDays);
+                cmd.Parameters.AddWithValue("@lim", limit);
+                using (var rd = cmd.ExecuteReader())
+                    while (rd.Read())
+                        list.Add(new Item
+                        {
+                            Email = rd["email_address"].ToString(),
+                            Code = rd["verify_email"] == DBNull.Value ? "" : rd["verify_email"].ToString(),
+                            Subscribed = rd["date_subscribe"] == DBNull.Value ? null : rd["date_subscribe"]
+                        });
+            }
+            return list;
+        }
+
+        public static void Start(List<Item> items, string by) { Start(items, by, null); }
+
+        /// <param name="onDone">Called with (sent, failed) when the batch finishes (used by the schedule history).</param>
+        public static void Start(List<Item> items, string by, Action<int, int> onDone)
         {
             lock (_lock)
             {
@@ -1445,8 +1550,10 @@ namespace WildFireCheck
                 catch (Exception ex) { lock (_lock) _lastError = ex.Message; AdminAuth.Log("Reminder batch error: " + ex.Message); }
                 finally
                 {
-                    lock (_lock) { _running = false; _finishedUtc = DateTime.UtcNow; }
-                    AdminAuth.Log("Verification reminders by " + by + ": " + _sent + " sent, " + _failed + " failed of " + _total);
+                    int s, f;
+                    lock (_lock) { _running = false; _finishedUtc = DateTime.UtcNow; s = _sent; f = _failed; }
+                    AdminAuth.Log("Verification reminders by " + by + ": " + s + " sent, " + f + " failed of " + _total);
+                    if (onDone != null) try { onDone(s, f); } catch { }
                 }
             });
         }

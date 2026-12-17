@@ -124,6 +124,20 @@ Owners see "Admin users" in the sidebar.
 - The privacy policy (Unconfirmed sign-ups) describes the default numbers. If you change them, update privacy-policy.html too.
 - Database: adds `unconfirmed_at` and `unconfirmed_code` to `users_subscribe` automatically (needs ALTER permission, like the reminder columns).
 
+## Schedule tab: automatic verification reminders (2026-12-17)
+
+- New **Schedule** tab (all admins can see it; only the owner can change it or use **Run now**).
+- **When**: every N days (default 3) from a start date, or on a list of chosen dates; at a set time, **Pacific time**.
+- **Limit**: at most N reminders per person (default 3). If they still haven't confirmed X days after the last one,
+  they move to **Unconfirmed**. These two numbers are the same settings as Subscribers → Rules.
+- Each run: first moves anyone past the limit to Unconfirmed, then emails the next reminder to everyone pending who is
+  below the limit and wasn't reminded since the last run (one email every 3 seconds in the background).
+- **Status** shows the next run, pending sign-ups by number of reminders, Unconfirmed, and what a run would do now.
+  **History** keeps the last 30 runs (moved, queued, sent, failed).
+- The timer checks every 5 minutes. If the site was asleep at the scheduled time, the run still happens when it wakes,
+  within 12 hours; a time slot never runs twice. Saving the schedule doesn't fire a time that has already passed today.
+- Code: `ReminderSchedule.cs` (started in Global.asax). Settings are stored in `site_settings` (keys `Schedule:*`).
+
 ## Settings: Database connection (2026-12-09)
 
 - Shows the server, database and user from Web.config (never the password) and tests a fresh connection

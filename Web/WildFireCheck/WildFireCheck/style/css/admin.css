@@ -427,3 +427,19 @@ table.dt .err-line { color: var(--danger); max-width: 240px; white-space: normal
 .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #fff4e5; border: 1px solid #f3d3a8; }
 .bulk-bar b { margin-right: 4px; }
 .bulk-bar[hidden] { display: none; }
+
+/* Schedule tab */
+.sched-opt { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; line-height: 2.2; }
+.sched-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0 26px; }
+.input.input-date, .input.input-time { display: inline-block; width: auto; padding: 4px 8px; margin: 0 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 10px; border-radius: 999px; background: #f1ede8; font-size: 13px; }
+.chip-x { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 4px; color: #7a6f66; }
+.chip-x:hover { color: #c2410c; }
+.sched-next { font-size: 15px; margin: 4px 0 12px; }
+.stat-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 12px; }
+.stat-pill { min-width: 120px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line, #e7e1da); }
+.stat-pill b { display: block; font-size: 22px; }
+.stat-pill span { font-size: 12.5px; color: #6b625a; }
+.stat-pill.warn { background: #fff4e5; border-color: #f3d3a8; }
+.stat-pill.bad { background: #fdecec; border-color: #f5c2c2; }

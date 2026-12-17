@@ -150,6 +150,18 @@ namespace WildFireCheck
             cmd.Parameters.AddWithValue("@m", Math.Max(1, cfg.DeleteMonths));
         }
 
+        /// <summary>Step 1 only (no deleting): used by the reminder schedule before it sends. Returns how many moved.</summary>
+        public static int MoveDue(MySqlConnection c, Config cfg)
+        {
+            if (!EnsureColumns(c)) return 0;
+            ResetReturning(c);
+            using (var cmd = new MySqlCommand("UPDATE users_subscribe SET unconfirmed_at = UTC_TIMESTAMP(), unconfirmed_code = verify_email WHERE " + MoveWhere, c))
+            {
+                AddParams(cmd, cfg);
+                return cmd.ExecuteNonQuery();
+            }
+        }
+
         // ------------------------------------------------------------------ manual (Subscribers tab checkboxes)
         /// <summary>
         /// Admin moves pending sign-ups to Unconfirmed (the delete countdown starts now), or back to Pending
