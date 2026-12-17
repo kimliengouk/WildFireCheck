@@ -4,7 +4,8 @@ import SwiftUI
 struct PlugView: View {
     @State private var plug = PlugController.shared
     @State private var showSetup = false
-    @AppStorage("wfc.plug.minutes") private var minutes = 15   // remembers the last time used
+    @AppStorage("wfc.plug.minutes") private var savedMinutes = 15   // remembers the last time used
+    @State private var minutesText = ""                              // what's typed in the box (updates on every key)
     @FocusState private var minutesFocused: Bool
 
     var body: some View {
@@ -41,6 +42,7 @@ struct PlugView: View {
         }
         .refreshable { await plug.refresh() }
         .task { await plug.refresh() }
+        .onAppear { if minutesText.isEmpty { minutesText = String(savedMinutes) } }
         .sheet(isPresented: $showSetup) { PlugSetupView() }
     }
 
@@ -111,30 +113,47 @@ struct PlugView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Turn on for").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
             HStack(spacing: 10) {
-                stepButton("minus", label: "5 minutes less") { minutes = max(PlugController.minMinutes, minutes % 5 == 0 ? minutes - 5 : minutes - minutes % 5) }
-                TextField("15", value: $minutes, format: .number)
+                stepButton("minus", label: "5 minutes less") {
+                    let m = minutes ?? 15
+                    minutesText = String(max(PlugController.minMinutes, m % 5 == 0 ? m - 5 : m - m % 5))
+                }
+                TextField("15", text: $minutesText)
                     .keyboardType(.numberPad)
+                    .onChange(of: minutesText) { _, v in
+                        let digits = String(v.filter { $0.isASCII && $0.isNumber }.prefix(3))
+                        if digits != v { minutesText = digits }
+                    }
                     .focused($minutesFocused)
                     .multilineTextAlignment(.center)
                     .font(.system(size: 30, weight: .bold, design: .rounded))
                     .frame(width: 90, height: 54)
                     .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
                     .accessibilityLabel("Minutes")
-                stepButton("plus", label: "5 minutes more") { minutes = min(PlugController.maxMinutes, minutes - minutes % 5 + 5) }
+                stepButton("plus", label: "5 minutes more") {
+                    let m = minutes ?? 15
+                    minutesText = String(min(PlugController.maxMinutes, m - m % 5 + 5))
+                }
                 Text("minutes").font(.headline).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             }
-            Text("1 to 120 minutes. The plug turns itself off when the time is up.")
-                .font(.caption).foregroundStyle(.secondary)
-            bigButton("Turn on for \(minutes) min", icon: "timer", tint: Brand.ember) {
+            Text(minutesValid ? "1 to 120 minutes. The plug turns itself off when the time is up."
+                              : "Enter between 1 and 120 minutes. For longer, use On till I turn off.")
+                .font(.caption).foregroundStyle(minutesValid ? Color.secondary : Color.red)
+            bigButton(minutesValid ? "Turn on for \(minutes ?? 0) min" : "Turn on", icon: "timer", tint: Brand.ember) {
                 minutesFocused = false
-                await plug.turnOn(minutes: minutes)
+                guard let m = minutes, minutesValid else { return }
+                savedMinutes = m
+                await plug.turnOn(minutes: m)
             }
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 18).fill(Color(.systemBackground)))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(.separator), lineWidth: 0.5))
     }
+
+    /// The number in the box, read fresh on every keystroke (nil while the box is empty).
+    private var minutes: Int? { Int(minutesText) }
+    private var minutesValid: Bool { (minutes ?? 0) >= PlugController.minMinutes && (minutes ?? 0) <= PlugController.maxMinutes }
 
     private func stepButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
