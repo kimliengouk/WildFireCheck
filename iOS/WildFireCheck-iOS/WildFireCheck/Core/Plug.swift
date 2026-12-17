@@ -5,23 +5,15 @@ import UserNotifications
 
 // MARK: - Smart plug (Plug tab)
 //
-// Two kinds of plug, chosen in the Plug tab's setup:
+// Works with a Shelly plug (Shelly Plus Plug US). The app talks to the plug directly:
+//   - at home, over Wi-Fi:  http://<plug IP>/rpc/Switch.Set?id=0&on=true&toggle_after=900
+//   - away, through Shelly Cloud:  POST https://<server>/v2/devices/api/set/switch?auth_key=…
+// The off-timer runs ON THE PLUG ("toggle_after"), so it turns off on time even if the phone, the app
+// or the internet is gone.
 //
-// • Shelly Plus Plug US (recommended). The app talks to the plug directly:
-//     - at home, over Wi-Fi:  http://<plug IP>/rpc/Switch.Set?id=0&on=true&toggle_after=900
-//     - away, through Shelly Cloud:  POST https://<server>/v2/devices/api/set/switch?auth_key=…
-//   The off-timer runs ON THE PLUG ("toggle_after"), so it turns off on time even if the phone, the app
-//   or the internet is gone.
-//
-// • Amazon Smart Plug (Alexa). Amazon doesn't let other apps switch its plug, so each button opens a
-//   link from the free "URL Routine Trigger" Alexa skill (virtualsmarthome.xyz), which starts an Alexa
-//   routine the person sets up once (e.g. Plug on → wait 15 minutes → plug off). Alexa runs the timer.
-//   The app can't read the plug's state, so it shows the last command.
-//
-// "On till I turn off" has a 2-hour safety limit: after 2 hours a notification asks "Keep it on?".
-//   Shelly: the plug is switched on with a 2 h 5 min off-timer, so with no answer it turns itself off.
-//           "Keep on" restarts that timer for another 2 hours.
-//   Alexa:  the routine is "Plug on → wait 2 hours → plug off"; the notification offers to switch it on again.
+// "On till I turn off" has a 2-hour safety limit: the plug is switched on with a 2 h 5 min off-timer and
+// after 2 hours a notification asks "Keep it on?". With no answer the plug turns itself off; "Keep on"
+// restarts the timer for another 2 hours.
 
 /// Notification ids (outside the main-actor class so the app delegate can use them from any thread).
 enum PlugIDs {
@@ -29,12 +21,6 @@ enum PlugIDs {
     static let category = "WFC_PLUG_HOLD"
     static let keepOn = "WFC_PLUG_KEEP_ON"
     static let turnOff = "WFC_PLUG_TURN_OFF"
-}
-
-enum PlugKind: String, Codable, CaseIterable, Identifiable {
-    case shelly, alexa
-    var id: String { rawValue }
-    var title: String { self == .shelly ? "Shelly Plus Plug US" : "Amazon Smart Plug (Alexa)" }
 }
 
 enum PlugConnection: String, Codable, CaseIterable, Identifiable {
@@ -50,30 +36,12 @@ enum PlugConnection: String, Codable, CaseIterable, Identifiable {
 }
 
 struct PlugConfig: Codable, Equatable {
-    var kind: PlugKind = .shelly
     var name = "Smart plug"
     // Shelly
     var shellyIP = ""        // e.g. 192.168.1.50
     var shellyDeviceId = ""  // Shelly app → plug → Settings → Device information → Device ID
     var shellyServer = ""    // Shelly app → User settings → Authorization cloud key → Server
     var connection: PlugConnection = .auto
-    // Alexa: links from the URL Routine Trigger skill
-    var alexa15 = ""         // link for timed routine 1
-    var alexa30 = ""         // link for timed routine 2
-    var alexaMinutes1: Int?  // minutes of timed routine 1 (default 15)
-    var alexaMinutes2: Int?  // minutes of timed routine 2 (default 30)
-
-    var alexaMin1: Int { alexaMinutes1 ?? 15 }
-    var alexaMin2: Int { alexaMinutes2 ?? 30 }
-    /// Durations the person set up as Alexa routines (Alexa can't take any number of minutes).
-    var alexaDurations: [Int] {
-        var d: [Int] = []
-        if !alexa15.isEmpty { d.append(alexaMin1) }
-        if !alexa30.isEmpty && !d.contains(alexaMin2) { d.append(alexaMin2) }
-        return d.sorted()
-    }
-    var alexaOn = ""
-    var alexaOff = ""
 }
 
 /// What the plug is doing, as far as the app knows.
@@ -101,7 +69,7 @@ final class PlugController {
     var busy = false
     var message: String?
     var error: String?
-    var via: String?           // "home Wi-Fi", "Shelly Cloud", "Alexa"
+    var via: String?           // "home Wi-Fi" or "Shelly Cloud"
 
     private let defaults = UserDefaults.standard
     private let configKey = "wfc.plug.config"
@@ -119,7 +87,6 @@ final class PlugController {
             mode = last.mode
             endsAt = last.endsAt
             if let e = last.endsAt, e < Date() { mode = .off; endsAt = nil }
-            isOn = config.kind == .alexa ? (mode != .off) : nil
         }
     }
 
@@ -133,18 +100,13 @@ final class PlugController {
     var hasLocal: Bool { !config.shellyIP.trimmingCharacters(in: .whitespaces).isEmpty }
     var hasCloud: Bool { !config.shellyDeviceId.isEmpty && !config.shellyServer.isEmpty && !authKey.isEmpty }
 
-    var isConfigured: Bool {
-        switch config.kind {
-        case .shelly: return hasLocal || hasCloud
-        case .alexa: return [config.alexa15, config.alexa30, config.alexaOn, config.alexaOff].contains { !$0.isEmpty }
-        }
-    }
+    var isConfigured: Bool { hasLocal || hasCloud }
 
     /// Setup → Save
     func update(_ c: PlugConfig) {
         config = c
         if let data = try? JSONEncoder().encode(c) { defaults.set(data, forKey: configKey) }
-        isOn = c.kind == .alexa ? (mode != .off) : nil
+        isOn = nil
         via = nil; error = nil; message = nil
     }
 
@@ -154,7 +116,7 @@ final class PlugController {
 
     // MARK: Buttons
 
-    /// "Turn on" for the minutes in the box (Shelly: any 1–120; Alexa: one of the routines set up)
+    /// "Turn on" for the minutes in the box (1–120)
     func turnOn(minutes: Int) async {
         guard (Self.minMinutes...Self.maxMinutes).contains(minutes) else {
             error = "Enter between \(Self.minMinutes) and \(Self.maxMinutes) minutes. For longer, use On till I turn off."
@@ -163,14 +125,7 @@ final class PlugController {
         cancelHoldNotification()
         let seconds = minutes * 60
         await run(success: "On for \(minutes) minute\(minutes == 1 ? "" : "s").") {
-            switch self.config.kind {
-            case .shelly: try await self.shellySet(on: true, toggleAfter: seconds)
-            case .alexa:
-                let link = minutes == self.config.alexaMin1 && !self.config.alexa15.isEmpty ? self.config.alexa15
-                         : minutes == self.config.alexaMin2 && !self.config.alexa30.isEmpty ? self.config.alexa30 : ""
-                if link.isEmpty { throw PlugError("There's no Alexa routine for \(minutes) minutes. Add one in the plug setup (tap the gear).") }
-                try await self.alexa(link, label: "On \(minutes) min")
-            }
+            try await self.shellySet(on: true, toggleAfter: seconds)
             self.setState(on: true, mode: .timed, endsAt: Date().addingTimeInterval(TimeInterval(seconds)))
         }
     }
@@ -192,23 +147,14 @@ final class PlugController {
     func turnOff() async {
         cancelHoldNotification()
         await run(success: "Off.") {
-            switch self.config.kind {
-            case .shelly: try await self.shellySet(on: false, toggleAfter: nil)
-            case .alexa: try await self.alexa(self.config.alexaOff, label: "Off")
-            }
+            try await self.shellySet(on: false, toggleAfter: nil)
             self.setState(on: false, mode: .off, endsAt: nil)
         }
     }
 
     private func startHold() async throws {
-        switch config.kind {
-        case .shelly:
-            try await shellySet(on: true, toggleAfter: Int(Self.holdLimit + Self.holdGrace))
-            setState(on: true, mode: .hold, endsAt: Date().addingTimeInterval(Self.holdLimit + Self.holdGrace))
-        case .alexa:
-            try await alexa(config.alexaOn, label: "On till I turn off")
-            setState(on: true, mode: .hold, endsAt: Date().addingTimeInterval(Self.holdLimit))
-        }
+        try await shellySet(on: true, toggleAfter: Int(Self.holdLimit + Self.holdGrace))
+        setState(on: true, mode: .hold, endsAt: Date().addingTimeInterval(Self.holdLimit + Self.holdGrace))
         await scheduleHoldNotification()
     }
 
@@ -235,13 +181,6 @@ final class PlugController {
 
     func refresh() async {
         guard isConfigured else { return }
-        if config.kind == .alexa {
-            // Alexa can't be asked; show the last command until its timer has run out
-            if let e = endsAt, e < Date() { setState(on: false, mode: .off, endsAt: nil) }
-            isOn = mode != .off
-            via = "Alexa"
-            return
-        }
         do {
             let s = try await shellyStatus()
             error = nil
@@ -395,19 +334,6 @@ final class PlugController {
         return ShellyStatus(on: on, timerStartedAt: started, timerDuration: duration)
     }
 
-    // MARK: Alexa (URL Routine Trigger)
-
-    private func alexa(_ link: String, label: String) async throws {
-        let s = link.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !s.isEmpty else { throw PlugError("Add the Alexa link for \"\(label)\" in the plug setup (tap the gear).") }
-        guard let url = URL(string: s), url.scheme == "https" else { throw PlugError("The Alexa link for \"\(label)\" should start with https://") }
-        let (_, resp) = try await sendRequest(URLRequest(url: url, timeoutInterval: 15), place: "the Alexa routine trigger")
-        if let code = (resp as? HTTPURLResponse)?.statusCode, code >= 400 {
-            throw PlugError("The Alexa link for \"\(label)\" didn't work (error \(code)). Copy it again from virtualsmarthome.xyz.")
-        }
-        via = "Alexa"
-    }
-
     // MARK: 2-hour notification
 
     nonisolated static func registerCategory() {
@@ -431,9 +357,7 @@ final class PlugController {
         center.removePendingNotificationRequests(withIdentifiers: [PlugIDs.notification])
         let content = UNMutableNotificationContent()
         content.title = "\(config.name) is still on"
-        content.body = config.kind == .shelly
-            ? "It's been on for 2 hours. It turns off by itself in 5 minutes unless you keep it on."
-            : "It's been on for 2 hours, so your Alexa routine turns it off now. Keep it on for 2 more hours?"
+        content.body = "It's been on for 2 hours. It turns off by itself in 5 minutes unless you keep it on."
         content.sound = .default
         content.categoryIdentifier = PlugIDs.category
         content.userInfo = ["type": "plug"]

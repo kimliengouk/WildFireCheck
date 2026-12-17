@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Smart plug guide: turn your sprinkler pump on from your phone | WildFireCheck</title>
-    <meta name="description" content="How to use the Plug tab in the WildFireCheck app: turn a smart plug (for example your sprinkler pump) on for a set number of minutes or until you turn it off, at home or away." />
+    <meta name="description" content="How to use the Plug tab in the WildFireCheck app with a Shelly smart plug: turn your sprinkler pump on for a set number of minutes or until you turn it off, at home or away." />
     <link rel="canonical" href="https://www.wildfirecheck.com/smart-plug-guide.html" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#ee5a2b" />
@@ -12,7 +12,7 @@
     <meta property="og:site_name" content="WildFireCheck" />
     <meta property="og:url" content="https://www.wildfirecheck.com/smart-plug-guide.html" />
     <meta property="og:title" content="Smart plug guide | WildFireCheck" />
-    <meta property="og:description" content="How to use the Plug tab in the WildFireCheck app: turn a smart plug (for example your sprinkler pump) on for a set number of minutes or until you turn it off, at home or away." />
+    <meta property="og:description" content="How to use the Plug tab in the WildFireCheck app with a Shelly smart plug: turn your sprinkler pump on for a set number of minutes or until you turn it off, at home or away." />
     <meta property="og:image" content="https://www.wildfirecheck.com/Media/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -84,13 +84,12 @@
             <div class="wrap">
                 <div class="eyebrow">App guide · Plug tab</div>
                 <h1>Turn your sprinkler pump on from your phone</h1>
-                <p class="lead">The Plug tab in the WildFireCheck app switches a smart plug on for as many minutes as you choose, or until you turn it off. It works at home on Wi-Fi and from anywhere through the internet, and it always turns itself off when the time is up.</p>
+                <p class="lead">The Plug tab in the WildFireCheck app switches a Shelly smart plug on for as many minutes as you choose, or until you turn it off. It works at home on Wi-Fi and from anywhere through the internet, and it always turns itself off when the time is up.</p>
                 <nav class="g-toc" aria-label="On this page">
                     <a href="#glance">The Plug tab</a>
                     <a href="#timed">Turn on for a set time</a>
                     <a href="#hold">On till I turn off</a>
-                    <a href="#shelly">Set up a Shelly plug</a>
-                    <a href="#alexa">Set up an Amazon plug</a>
+                    <a href="#shelly">Set up your plug</a>
                     <a href="#safety">Safety</a>
                     <a href="#faq">Questions</a>
                 </nav>
@@ -101,7 +100,7 @@
             <div class="wrap">
                 <div class="cards">
                     <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>The WildFireCheck app</h3><p>On iPhone (iOS 17 or later) or Android (8.0 or later). Open the <b>Plug</b> tab at the bottom.</p></div>
-                    <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></svg></div><h3>A smart plug</h3><p><b>Shelly Plus Plug US</b> (recommended) or an <b>Amazon Smart Plug</b> with Alexa. Plug your pump or other device into it.</p></div>
+                    <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></svg></div><h3>A Shelly plug</h3><p>A <b>Shelly Plus Plug US</b> smart plug. Plug your pump or other device into it.</p></div>
                     <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg></div><h3>Home Wi-Fi</h3><p>The plug joins your home Wi-Fi once. After that you can switch it at home or from anywhere.</p></div>
                 </div>
             </div>
@@ -164,15 +163,15 @@
         <section class="g-sec" id="shelly">
             <div class="wrap g-grid">
                 <div>
-                    <div class="eyebrow">Recommended · one-time setup</div>
-                    <h2>Set up a Shelly plug</h2>
-                    <p>A Shelly Plus Plug US keeps its own timer, so it turns off on time even if your phone or internet goes down. You'll need the free <b>Shelly Smart Control</b> app once.</p>
+                    <div class="eyebrow">One-time setup</div>
+                    <h2>Set up your Shelly plug</h2>
+                    <p>The Shelly plug keeps its own timer, so it turns off on time even if your phone or internet goes down. You'll need the free <b>Shelly Smart Control</b> app once, to connect the plug to your Wi-Fi and copy a few details.</p>
                     <ol class="g-steps">
                         <li><b>In the Shelly app</b>, create a free account and add your plug. The app connects it to your home Wi-Fi.</li>
                         <li>Still in the Shelly app, open your plug → <b>Settings → Device information</b>. Note the <b>IP address</b> and <b>Device ID</b>.</li>
                         <li>Open <b>User settings → Authorization cloud key</b>. Copy the <b>key</b> and the <b>server</b>. This lets you switch the plug when you're away from home.</li>
                         <li>For extra safety, on your plug set <b>Power on default mode → Off</b>, and under <b>Timers</b> set <b>Auto off</b> to 2 hours 5 minutes.</li>
-                        <li><b>In WildFireCheck</b>, open the Plug tab → tap the <b>gear</b> → choose <b>Shelly</b>. Give it a name (for example "Sprinkler pump") and fill in the details from steps 2 and 3.</li>
+                        <li><b>In WildFireCheck</b>, open the Plug tab and tap the <b>gear</b>. Give it a name (for example "Sprinkler pump") and fill in the details from steps 2 and 3.</li>
                         <li>Tap <b>Test connection</b>. On iPhone, tap <b>Allow</b> when asked about devices on your local network. You should see <i>"Connected via home Wi-Fi"</i>. Tap <b>Save</b>.</li>
                     </ol>
                     <div class="g-tip"><b>Only want control at home?</b> The IP address alone is enough. <b>Changed your Shelly password?</b> The cloud key changes too. Copy the new one into the gear settings.</div>
@@ -181,55 +180,34 @@
             </div>
         </section>
 
-        <section class="g-sec bg-surface" id="alexa">
-            <div class="wrap g-grid rev">
-                <figure class="g-shot"><img src="/Media/guide/setup-alexa.png" width="585" height="1144" alt="Plug setup screen for an Amazon plug: two timed routines with minutes and links, plus links for on and off" loading="lazy" /><figcaption>Plug setup for Amazon (Alexa)</figcaption></figure>
-                <div>
-                    <div class="eyebrow">One-time setup</div>
-                    <h2>Set up an Amazon Smart Plug</h2>
-                    <p>Amazon doesn't let other apps switch its plug directly, so WildFireCheck starts <b>Alexa routines</b> you create once, using the free <b>URL Routine Trigger</b> Alexa skill.</p>
-                    <ol class="g-steps">
-                        <li>Go to <b>virtualsmarthome.xyz/url_routine_trigger</b>, sign in with your Amazon account, and create 4 triggers: <i>Plug 15 min</i>, <i>Plug 30 min</i>, <i>Plug on</i> and <i>Plug off</i>.</li>
-                        <li>In the <b>Alexa app</b>, enable the <b>URL Routine Trigger</b> skill. The triggers appear as doorbells.</li>
-                        <li>Create 4 routines, each started by one of those doorbells:<br />
-                            Plug 15 min → plug <b>On</b> → <b>Wait 15 minutes</b> → plug <b>Off</b><br />
-                            Plug 30 min → plug <b>On</b> → <b>Wait 30 minutes</b> → plug <b>Off</b><br />
-                            Plug on → plug <b>On</b> → <b>Wait 2 hours</b> → plug <b>Off</b><br />
-                            Plug off → plug <b>Off</b></li>
-                        <li>In WildFireCheck: <b>gear → Amazon (Alexa)</b>. Paste each trigger's link, and enter the minutes of your two timed routines (15 and 30, or your own).</li>
-                    </ol>
-                    <p>On the Plug tab you then pick <b>15 min</b> or <b>30 min</b> instead of typing minutes, because Alexa can only run the routines you set up.</p>
-                    <div class="g-warn"><b>Good to know:</b> with Alexa the app can't see whether the plug is on, so it shows the last button you pressed. Alexa's cloud also has to send the final "off". If your Wi-Fi or Amazon is down at that moment, the plug can stay on. <b>For a pump, a Shelly plug is the safer choice.</b></div>
-                </div>
-            </div>
-        </section>
 
-        <section class="g-sec" id="safety">
+        <section class="g-sec bg-surface" id="safety">
             <div class="wrap">
                 <div class="eyebrow">Peace of mind</div>
                 <h2>What if my phone loses connection?</h2>
-                <p class="lead">With a Shelly plug, the timer lives <b>inside the plug</b>. A lost connection can only mean it turns off early, never that it stays on.</p>
+                <p class="lead">The timer lives <b>inside the plug</b>. A lost connection can only mean it turns off early, never that it stays on.</p>
                 <table class="g-table">
-                    <thead><tr><th>What happens</th><th>Shelly plug</th><th>Amazon plug (Alexa)</th></tr></thead>
+                    <thead><tr><th>What happens</th><th>Result</th></tr></thead>
                     <tbody>
-                        <tr><td>Can't connect when you tap Turn on</td><td>Stays <b>off</b>. The app shows a message.</td><td>Stays <b>off</b>.</td></tr>
-                        <tr><td>Phone or internet goes down while it's on</td><td>Turns <b>off on time</b> by itself.</td><td>Alexa turns it off on time, if the plug's Wi-Fi and Amazon are working.</td></tr>
-                        <tr><td>Nobody answers the 2-hour check</td><td>Turns <b>off</b> 5 minutes later.</td><td>The routine turns it off at 2 hours.</td></tr>
-                        <tr><td>Power cut while it's on</td><td>Comes back <b>off</b> if <i>Power on default mode</i> is set to Off.</td><td>Depends on the plug.</td></tr>
-                        <tr><td>Turned on with the button on the plug</td><td>Turns off after 2 h 5 min if <i>Auto off</i> is set.</td><td>Stays on until turned off.</td></tr>
+                        <tr><td>Can't connect when you tap Turn on</td><td>The plug stays <b>off</b>. The app shows a message.</td></tr>
+                        <tr><td>Phone, Wi-Fi or internet goes down while it's on</td><td>The plug turns <b>off on time</b> by itself.</td></tr>
+                        <tr><td>Turn off can't get through</td><td>The plug still turns off when its timer ends (2 hours 5 minutes at most).</td></tr>
+                        <tr><td>Nobody answers the 2-hour check</td><td>The plug turns <b>off</b> 5 minutes later.</td></tr>
+                        <tr><td>Power cut while it's on</td><td>Comes back <b>off</b>, if <i>Power on default mode</i> is set to Off.</td></tr>
+                        <tr><td>Turned on with the button on the plug or in the Shelly app</td><td>Turns off after 2 hours 5 minutes, if <i>Auto off</i> is set.</td></tr>
                     </tbody>
                 </table>
                 <div class="g-ok"><b>Before you rely on it:</b> plug in your pump, tap <b>Turn on for 1 min</b>, and check it turns off by itself. Also check the plug's maximum power (printed on it) covers your pump, and use an outdoor-rated plug or a weatherproof box outside.</div>
             </div>
         </section>
 
-        <section class="g-sec bg-surface">
+        <section class="g-sec">
             <div class="wrap g-grid">
                 <div>
                     <div class="eyebrow">Android</div>
                     <h2>The same on Android</h2>
                     <p>The Android app has the same Plug tab, buttons and setup. The gear and a refresh button are at the top right. The 2-hour check appears as a notification with the same two buttons. Tap the arrow on the notification to see them.</p>
-                    <p>If the notification can be a few minutes late while your phone is asleep, don't worry: a Shelly plug still turns itself off on time.</p>
+                    <p>The notification can be a few minutes late while your phone is asleep. Don't worry: the plug still turns itself off on time.</p>
                 </div>
                 <figure class="g-shot"><img src="/Media/guide/android-plug.png" width="585" height="1258" alt="The Plug tab on Android with the same minutes box and buttons" loading="lazy" /><figcaption>The Plug tab on Android</figcaption></figure>
             </div>
@@ -240,11 +218,12 @@
                 <div class="eyebrow">Questions</div>
                 <h2>Common questions</h2>
                 <div class="g-faq">
-                    <details><summary>Do I have to pay for anything?</summary><p>No. The WildFireCheck app, the Shelly account and cloud control, Alexa routines and the URL Routine Trigger skill are all free. You only buy the plug.</p></details>
+                    <details><summary>Do I have to pay for anything?</summary><p>No. The WildFireCheck app, the Shelly app, the Shelly account and control from away are all free. You only buy the plug. Shelly's optional Premium plan isn't needed.</p></details>
                     <details><summary>Do I need to keep the Shelly app?</summary><p>Only for the first setup. After that you can delete it; WildFireCheck keeps working at home and away. Keep it if you want Shelly's update reminders.</p></details>
                     <details><summary>It says "Couldn't reach the plug on your Wi-Fi"</summary><p>Check the plug has power and its light is on, and that your phone is on the same Wi-Fi. The plug's IP address may have changed: check it in the Shelly app. Reserving the address in your router stops it from changing.</p></details>
                     <details><summary>It says "The plug has a password set"</summary><p>Turn off the plug's password in the Shelly app (plug → Settings → Authentication), or set Connect to "Shelly Cloud only" in the gear settings.</p></details>
                     <details><summary>Remote control stopped working</summary><p>If you changed your Shelly password, the cloud key changed too. Copy the new Authorization cloud key from the Shelly app into the gear settings.</p></details>
+                    <details><summary>Can I use an Amazon, Kasa or other smart plug?</summary><p>Not at the moment. The Plug tab works with Shelly plugs, because they keep their own timer and turn off on time even without internet. That's the safest choice for a pump.</p></details>
                     <details><summary>Can I run it longer than 120 minutes?</summary><p>Yes. Use <b>On till I turn off</b> and tap <b>Keep on 2 more hours</b> when your phone asks.</p></details>
                     <details><summary>What can I plug in?</summary><p>Anything within the plug's maximum power (printed on the plug), such as a sprinkler pump. Check your pump's watts or amps first, and use an outdoor-rated plug outdoors.</p></details>
                 </div>

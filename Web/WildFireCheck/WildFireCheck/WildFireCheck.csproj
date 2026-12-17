@@ -226,7 +226,6 @@
     <Content Include="Media\guide\plug-hold.png" />
     <Content Include="Media\guide\plug-on.png" />
     <Content Include="Media\guide\plug-tab.png" />
-    <Content Include="Media\guide\setup-alexa.png" />
     <Content Include="Media\guide\setup-shelly.png" />
     <Content Include="Media\venmo-support.png" />
     <Content Include="Media\wildfire-check-logo.png" />

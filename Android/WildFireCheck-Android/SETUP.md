@@ -116,9 +116,9 @@ Fire data (every 5 min) ─▶ server matches fires to subscriber homes
 
 ## Plug tab: smart plug (2026-12-17)
 
-Controls: a **minutes box** (1–120, default 15, − / + by 5, remembers the last value) with **Turn on for N min**, plus **On till I turn off** and **Turn off**. With Alexa the box becomes a choice of the timed routines the person set up (two, default 15 and 30 min). Setup is the gear on the Plug tab; each person picks the plug they own. User guide: https://www.wildfirecheck.com/smart-plug-guide.html (linked at the bottom of the Plug tab).
+Controls: a **minutes box** (1–120, default 15, − / + by 5, remembers the last value) with **Turn on for N min**, plus **On till I turn off** and **Turn off**. Setup is the gear on the Plug tab. Works with **Shelly** plugs only (Alexa support was removed: Amazon has no direct control and no timer in the plug). User guide: https://www.wildfirecheck.com/smart-plug-guide.html (linked at the bottom of the Plug tab).
 
-**Shelly Plus Plug US (recommended)**
+**Shelly Plus Plug US**
 - At home: the app calls the plug directly on Wi-Fi, `http://<IP>/rpc/Switch.Set?id=0&on=true&toggle_after=900`.
 - Away: Shelly Cloud, `POST https://<server>/v2/devices/api/set/switch?auth_key=…` with `{"id","channel":0,"on","toggle_after"}`.
   The person copies the **Authorization cloud key** and **server** from the Shelly app (User settings) and the **Device ID** (plug → Settings → Device information).
@@ -126,18 +126,12 @@ Controls: a **minutes box** (1–120, default 15, − / + by 5, remembers the la
 - The off-timer runs **on the plug**, so it turns off on time even without phone or internet.
 - If the plug has a password (Authentication) set, local control is refused: turn it off or use "Shelly Cloud only".
 
-**Amazon Smart Plug (Alexa)**
-- Amazon has no way for other apps to switch its plug. The buttons open links from the free **URL Routine Trigger** Alexa skill
-  (virtualsmarthome.xyz), each starting an Alexa routine the person creates once:
-  15 min → On, wait 15 min, Off · 30 min → On, wait 30 min, Off · Till off → On, wait 2 hours, Off · Off → Off.
-- The app can't read the plug's state; it shows the last button pressed.
 
 **"On till I turn off" — 2-hour safety limit**
-- Shelly: switched on with a 2 h 5 min plug timer. At 2 hours a notification asks **Keep on 2 more hours** / **Turn off now**.
+- Switched on with a 2 h 5 min plug timer. At 2 hours a notification asks **Keep on 2 more hours** / **Turn off now**.
   No answer → the plug turns itself off 5 minutes later. "Keep on" restarts the 2-hour cycle.
-- Alexa: the routine turns it off after 2 hours; the notification offers to switch it on again.
 
-**Android files:** `data/Plug.kt` (controller, Shelly/Alexa calls, 2-hour alarm + receiver), `ui/PlugScreen.kt` (tab + setup).
+**Android files:** `data/Plug.kt` (controller, Shelly calls, 2-hour alarm + receiver), `ui/PlugScreen.kt` (tab + setup).
 Settings are in app-private storage (backups are off). `res/xml/network_security_config.xml` allows plain http (needed for the plug's
 local IP; Android can't limit this to local addresses). The 2-hour check uses `AlarmManager.setAndAllowWhileIdle` (no extra permission;
 it may arrive a few minutes late when the phone is asleep; the Shelly timer still switches off on time). Notification channel: `smart_plug`.

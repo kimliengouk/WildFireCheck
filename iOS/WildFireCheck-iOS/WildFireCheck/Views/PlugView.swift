@@ -20,11 +20,6 @@ struct PlugView: View {
                             .foregroundStyle(Brand.warn)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    if plug.config.kind == .alexa {
-                        Text("Alexa doesn't tell other apps whether the plug is on, so this shows the last button you pressed.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
                 } else {
                     setupPrompt
                 }
@@ -88,9 +83,7 @@ struct PlugView: View {
         let leftText = mins >= 60 ? "\(mins / 60) h \(mins % 60) min" : String(format: "%d:%02d", mins, secs)
         let at = end.formatted(date: .omitted, time: .shortened)
         if plug.mode == .hold {
-            return plug.config.kind == .shelly
-                ? "On until you turn it off · safety check by \(at)"
-                : "On until you turn it off · Alexa turns it off at \(at)"
+            return "On until you turn it off · safety check by \(at)"
         }
         return "Turns off at \(at) · \(leftText) left"
     }
@@ -114,39 +107,25 @@ struct PlugView: View {
     }
 
     /// "Turn on for [15] minutes" with − / + and the Turn on button.
-    /// Alexa can only run the routines the person set up, so it shows those durations to pick from instead.
     private var timerCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Turn on for").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-            if plug.config.kind == .shelly {
-                HStack(spacing: 10) {
-                    stepButton("minus", label: "5 minutes less") { minutes = max(PlugController.minMinutes, minutes % 5 == 0 ? minutes - 5 : minutes - minutes % 5) }
-                    TextField("15", value: $minutes, format: .number)
-                        .keyboardType(.numberPad)
-                        .focused($minutesFocused)
-                        .multilineTextAlignment(.center)
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
-                        .frame(width: 90, height: 54)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
-                        .accessibilityLabel("Minutes")
-                    stepButton("plus", label: "5 minutes more") { minutes = min(PlugController.maxMinutes, minutes - minutes % 5 + 5) }
-                    Text("minutes").font(.headline).foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
-                }
-                Text("1 to 120 minutes. The plug turns itself off when the time is up.")
-                    .font(.caption).foregroundStyle(.secondary)
-            } else {
-                let choices = plug.config.alexaDurations
-                if choices.isEmpty {
-                    Text("Add a timed Alexa routine in the plug setup (tap the gear).").font(.footnote).foregroundStyle(.secondary)
-                } else {
-                    Picker("Minutes", selection: $minutes) {
-                        ForEach(choices, id: \.self) { Text("\($0) min").tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .onAppear { if !choices.contains(minutes) { minutes = choices[0] } }
-                }
+            HStack(spacing: 10) {
+                stepButton("minus", label: "5 minutes less") { minutes = max(PlugController.minMinutes, minutes % 5 == 0 ? minutes - 5 : minutes - minutes % 5) }
+                TextField("15", value: $minutes, format: .number)
+                    .keyboardType(.numberPad)
+                    .focused($minutesFocused)
+                    .multilineTextAlignment(.center)
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .frame(width: 90, height: 54)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                    .accessibilityLabel("Minutes")
+                stepButton("plus", label: "5 minutes more") { minutes = min(PlugController.maxMinutes, minutes - minutes % 5 + 5) }
+                Text("minutes").font(.headline).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
             }
+            Text("1 to 120 minutes. The plug turns itself off when the time is up.")
+                .font(.caption).foregroundStyle(.secondary)
             bigButton("Turn on for \(minutes) min", icon: "timer", tint: Brand.ember) {
                 minutesFocused = false
                 await plug.turnOn(minutes: minutes)
@@ -196,7 +175,7 @@ struct PlugView: View {
     }
 }
 
-/// Setup: choose Shelly or Amazon (Alexa) and enter the details.
+/// Setup: the Shelly plug's details (home Wi-Fi and Shelly Cloud).
 struct PlugSetupView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var plug = PlugController.shared
@@ -209,26 +188,23 @@ struct PlugSetupView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Plug", selection: $cfg.kind) {
-                        ForEach(PlugKind.allCases) { Text($0.title).tag($0) }
-                    }
                     TextField("Name (e.g. Sprinkler pump)", text: $cfg.name)
+                } header: {
+                    Text("Shelly Plus Plug US")
                 } footer: {
-                    Text("Shelly is recommended: the app switches it directly and the plug runs the timer itself, so it turns off on time even without internet.")
+                    Text("The plug runs the timer itself, so it turns off on time even without internet.")
                 }
 
-                if cfg.kind == .shelly { shellySections } else { alexaSections }
+                shellySections
 
-                if cfg.kind == .shelly {
-                    Section {
-                        Button {
-                            Task { await test() }
-                        } label: {
-                            HStack { Text("Test connection"); Spacer(); if testing { ProgressView() } }
-                        }
-                        .disabled(testing)
-                        if let r = testResult { Text(r).font(.footnote) }
+                Section {
+                    Button {
+                        Task { await test() }
+                    } label: {
+                        HStack { Text("Test connection"); Spacer(); if testing { ProgressView() } }
                     }
+                    .disabled(testing)
+                    if let r = testResult { Text(r).font(.footnote) }
                 }
             }
             .navigationTitle("Plug setup")
@@ -267,49 +243,6 @@ struct PlugSetupView: View {
             Text("Away from home (Shelly Cloud)")
         } footer: {
             Text("Shelly app → User settings → Authorization cloud key: copy the key and the server. Device ID: your plug → Settings → Device information. The key is stored only on this phone, in the Keychain. Anyone with it can switch your Shelly devices, so don't share it.")
-        }
-    }
-
-    @ViewBuilder private var alexaSections: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Amazon doesn't let other apps switch its plug directly, so the buttons start Alexa routines through the free **URL Routine Trigger** skill.")
-                Text("1. Go to **virtualsmarthome.xyz/url_routine_trigger**, sign in with your Amazon account and create 4 triggers: *Plug 15 min*, *Plug 30 min*, *Plug on*, *Plug off*.")
-                Text("2. In the Alexa app, enable the **URL Routine Trigger** skill. The triggers appear as doorbells.")
-                Text("3. Make 4 routines, each started by one of those doorbells:")
-                Text("• Plug 15 min → plug On → Wait 15 minutes → plug Off\n• Plug 30 min → plug On → Wait 30 minutes → plug Off\n• Plug on → plug On → Wait 2 hours → plug Off (safety limit)\n• Plug off → plug Off\nYou can pick other times for the two timed routines; enter the same minutes below.")
-                    .font(.footnote)
-                Text("4. Copy each trigger's link from the website into the fields below.")
-            }
-            .font(.footnote)
-        } header: {
-            Text("How it works")
-        }
-        Section {
-            routineRow("Timed routine 1", minutes: Binding(get: { cfg.alexaMin1 }, set: { cfg.alexaMinutes1 = $0 }), link: $cfg.alexa15)
-            routineRow("Timed routine 2", minutes: Binding(get: { cfg.alexaMin2 }, set: { cfg.alexaMinutes2 = $0 }), link: $cfg.alexa30)
-            TextField("On till I turn off link", text: $cfg.alexaOn).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-            TextField("Turn off link", text: $cfg.alexaOff).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-        } header: {
-            Text("Routine links")
-        } footer: {
-            Text("Anyone with these links can start the routines, so keep them private. With Alexa the app can't see whether the plug is on. For that, and for the 'Keep on' button after 2 hours, use a Shelly plug.")
-        }
-    }
-
-    private func routineRow(_ title: String, minutes: Binding<Int>, link: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(title)
-                Spacer()
-                TextField("15", value: minutes, format: .number)
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 50)
-                Text("min").foregroundStyle(.secondary)
-            }
-            TextField("Link", text: link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                .font(.footnote)
         }
     }
 

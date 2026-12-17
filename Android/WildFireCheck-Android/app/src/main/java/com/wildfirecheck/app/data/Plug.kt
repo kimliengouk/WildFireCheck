@@ -37,55 +37,31 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 /*
- * Smart plug (Plug tab). Two kinds, chosen in the Plug tab's setup:
+ * Smart plug (Plug tab), for a Shelly plug (Shelly Plus Plug US). The app talks to the plug directly:
+ *   - at home, over Wi-Fi:  http://<plug IP>/rpc/Switch.Set?id=0&on=true&toggle_after=900
+ *   - away, through Shelly Cloud:  POST https://<server>/v2/devices/api/set/switch?auth_key=…
+ * The off-timer runs ON THE PLUG ("toggle_after"), so it turns off on time even if the phone, the app
+ * or the internet is gone.
  *
- * • Shelly Plus Plug US (recommended). The app talks to the plug directly:
- *     - at home, over Wi-Fi:  http://<plug IP>/rpc/Switch.Set?id=0&on=true&toggle_after=900
- *     - away, through Shelly Cloud:  POST https://<server>/v2/devices/api/set/switch?auth_key=…
- *   The off-timer runs ON THE PLUG ("toggle_after"), so it turns off on time even if the phone, the app
- *   or the internet is gone.
- *
- * • Amazon Smart Plug (Alexa). Amazon doesn't let other apps switch its plug, so each button opens a link
- *   from the free "URL Routine Trigger" Alexa skill (virtualsmarthome.xyz), which starts an Alexa routine
- *   the person sets up once (e.g. Plug on → wait 15 minutes → plug off). Alexa runs the timer. The app
- *   can't read the plug's state, so it shows the last command.
- *
- * "On till I turn off" has a 2-hour safety limit: after 2 hours a notification asks "Keep it on?".
- *   Shelly: switched on with a 2 h 5 min off-timer, so with no answer the plug turns itself off;
- *           "Keep on" restarts the timer for another 2 hours.
- *   Alexa:  the routine is "Plug on → wait 2 hours → plug off"; the notification offers to switch it on again.
+ * "On till I turn off" has a 2-hour safety limit: the plug is switched on with a 2 h 5 min off-timer and
+ * after 2 hours a notification asks "Keep it on?". With no answer the plug turns itself off; "Keep on"
+ * restarts the timer for another 2 hours.
  */
 
-enum class PlugKind(val title: String) { SHELLY("Shelly Plus Plug US"), ALEXA("Amazon Smart Plug (Alexa)") }
 enum class PlugConnection(val title: String) { AUTO("Automatic (home Wi-Fi first)"), LOCAL("Home Wi-Fi only"), CLOUD("Shelly Cloud only") }
 enum class PlugMode { OFF, TIMED, HOLD }
 
 data class PlugConfig(
-    val kind: PlugKind = PlugKind.SHELLY,
     val name: String = "Smart plug",
     val shellyIp: String = "",
     val shellyDeviceId: String = "",
     val shellyServer: String = "",
     val authKey: String = "",
     val connection: PlugConnection = PlugConnection.AUTO,
-    val alexa15: String = "",          // link for timed routine 1
-    val alexa30: String = "",          // link for timed routine 2
-    val alexaMin1: Int = 15,           // minutes of timed routine 1
-    val alexaMin2: Int = 30,           // minutes of timed routine 2
-    val alexaOn: String = "",
-    val alexaOff: String = "",
 ) {
-    /** Durations the person set up as Alexa routines (Alexa can't take any number of minutes). */
-    val alexaDurations get() = buildList {
-        if (alexa15.isNotBlank()) add(alexaMin1)
-        if (alexa30.isNotBlank() && alexaMin2 !in this) add(alexaMin2)
-    }.sorted()
     val hasLocal get() = shellyIp.isNotBlank()
     val hasCloud get() = shellyDeviceId.isNotBlank() && shellyServer.isNotBlank() && authKey.isNotBlank()
-    val isConfigured get() = when (kind) {
-        PlugKind.SHELLY -> hasLocal || hasCloud
-        PlugKind.ALEXA -> listOf(alexa15, alexa30, alexaOn, alexaOff).any { it.isNotBlank() }
-    }
+    val isConfigured get() = hasLocal || hasCloud
 }
 
 class PlugException(message: String) : Exception(message)
@@ -129,37 +105,26 @@ object PlugController {
         // Private to this app (MODE_PRIVATE); android:allowBackup="false" keeps it out of backups
         prefs = context.applicationContext.getSharedPreferences("smart_plug", Context.MODE_PRIVATE)
         config = PlugConfig(
-            kind = runCatching { PlugKind.valueOf(prefs.getString("kind", "SHELLY")!!) }.getOrDefault(PlugKind.SHELLY),
             name = prefs.getString("name", "Smart plug") ?: "Smart plug",
             shellyIp = prefs.getString("ip", "") ?: "",
             shellyDeviceId = prefs.getString("deviceId", "") ?: "",
             shellyServer = prefs.getString("server", "") ?: "",
             authKey = prefs.getString("authKey", "") ?: "",
             connection = runCatching { PlugConnection.valueOf(prefs.getString("connection", "AUTO")!!) }.getOrDefault(PlugConnection.AUTO),
-            alexa15 = prefs.getString("alexa15", "") ?: "",
-            alexa30 = prefs.getString("alexa30", "") ?: "",
-            alexaOn = prefs.getString("alexaOn", "") ?: "",
-            alexaOff = prefs.getString("alexaOff", "") ?: "",
-            alexaMin1 = prefs.getInt("alexaMin1", 15),
-            alexaMin2 = prefs.getInt("alexaMin2", 30),
         )
         lastMinutes = prefs.getInt("minutes", 15)
         mode = runCatching { PlugMode.valueOf(prefs.getString("mode", "OFF")!!) }.getOrDefault(PlugMode.OFF)
         endsAt = prefs.getLong("endsAt", 0L).takeIf { it > 0 }
         if ((endsAt ?: Long.MAX_VALUE) < System.currentTimeMillis()) { mode = PlugMode.OFF; endsAt = null }
-        if (config.kind == PlugKind.ALEXA) isOn = mode != PlugMode.OFF
     }
 
     fun save(c: PlugConfig) {
         config = c
         prefs.edit()
-            .putString("kind", c.kind.name).putString("name", c.name)
+            .putString("name", c.name)
             .putString("ip", c.shellyIp.trim()).putString("deviceId", c.shellyDeviceId.trim())
             .putString("server", c.shellyServer.trim()).putString("authKey", c.authKey.trim())
             .putString("connection", c.connection.name)
-            .putString("alexa15", c.alexa15.trim()).putString("alexa30", c.alexa30.trim())
-            .putString("alexaOn", c.alexaOn.trim()).putString("alexaOff", c.alexaOff.trim())
-            .putInt("alexaMin1", c.alexaMin1.coerceIn(MIN_MINUTES, MAX_MINUTES)).putInt("alexaMin2", c.alexaMin2.coerceIn(MIN_MINUTES, MAX_MINUTES))
             .apply()
         isOn = null; via = null; error = null; message = null
     }
@@ -171,7 +136,7 @@ object PlugController {
 
     // ------------------------------------------------------------ buttons
 
-    /** "Turn on" for the minutes in the box (Shelly: any 1–120; Alexa: one of the routines set up). */
+    /** "Turn on" for the minutes in the box (1–120). */
     suspend fun turnOn(context: Context, minutes: Int): Boolean {
         if (minutes !in MIN_MINUTES..MAX_MINUTES) {
             error = "Enter between $MIN_MINUTES and $MAX_MINUTES minutes. For longer, use On till I turn off."
@@ -185,17 +150,7 @@ object PlugController {
     private suspend fun turnOnFor(context: Context, minutes: Int) = perform("On for $minutes minute${if (minutes == 1) "" else "s"}.") {
         PlugAlarm.cancel(context)
         val seconds = minutes * 60
-        when (config.kind) {
-            PlugKind.SHELLY -> shellySet(true, seconds)
-            PlugKind.ALEXA -> {
-                val link = when {
-                    minutes == config.alexaMin1 && config.alexa15.isNotBlank() -> config.alexa15
-                    minutes == config.alexaMin2 && config.alexa30.isNotBlank() -> config.alexa30
-                    else -> throw PlugException("There's no Alexa routine for $minutes minutes. Add one in the plug setup.")
-                }
-                alexa(link, "On $minutes min")
-            }
-        }
+        shellySet(true, seconds)
         setState(true, PlugMode.TIMED, System.currentTimeMillis() + seconds * 1000L)
     }
 
@@ -205,25 +160,14 @@ object PlugController {
 
     suspend fun turnOff(context: Context) = perform("Off.") {
         PlugAlarm.cancel(context)
-        when (config.kind) {
-            PlugKind.SHELLY -> shellySet(false, null)
-            PlugKind.ALEXA -> alexa(config.alexaOff, "Off")
-        }
+        shellySet(false, null)
         setState(false, PlugMode.OFF, null)
     }
 
     private suspend fun startHold(context: Context) {
         val now = System.currentTimeMillis()
-        when (config.kind) {
-            PlugKind.SHELLY -> {
-                shellySet(true, ((HOLD_LIMIT_MS + HOLD_GRACE_MS) / 1000).toInt())
-                setState(true, PlugMode.HOLD, now + HOLD_LIMIT_MS + HOLD_GRACE_MS)
-            }
-            PlugKind.ALEXA -> {
-                alexa(config.alexaOn, "On till I turn off")
-                setState(true, PlugMode.HOLD, now + HOLD_LIMIT_MS)
-            }
-        }
+        shellySet(true, ((HOLD_LIMIT_MS + HOLD_GRACE_MS) / 1000).toInt())
+        setState(true, PlugMode.HOLD, now + HOLD_LIMIT_MS + HOLD_GRACE_MS)
         PlugAlarm.schedule(context, now + HOLD_LIMIT_MS)
     }
 
@@ -243,13 +187,6 @@ object PlugController {
 
     suspend fun refresh() {
         if (!config.isConfigured) return
-        if (config.kind == PlugKind.ALEXA) {
-            // Alexa can't be asked; show the last command until its timer has run out
-            if ((endsAt ?: Long.MAX_VALUE) < System.currentTimeMillis()) setState(false, PlugMode.OFF, null)
-            isOn = mode != PlugMode.OFF
-            via = "Alexa"
-            return
-        }
         try {
             val sw = shellyStatus()
             error = null
@@ -371,26 +308,6 @@ object PlugController {
         return null
     }
 
-    // ------------------------------------------------------------ Alexa (URL Routine Trigger)
-
-    private suspend fun alexa(link: String, label: String) {
-        alexaCall(link, label)
-        via = "Alexa" // set on the caller's (main) thread
-    }
-
-    private suspend fun alexaCall(link: String, label: String) = withContext(Dispatchers.IO) {
-        val s = link.trim()
-        if (s.isEmpty()) throw PlugException("Add the Alexa link for \"$label\" in the plug setup.")
-        val url = s.toHttpUrlOrNull()
-        if (url == null || url.scheme != "https") throw PlugException("The Alexa link for \"$label\" should start with https://")
-        try {
-            cloud.newCall(Request.Builder().url(url).get().build()).execute().use { resp ->
-                if (resp.code >= 400) throw PlugException("The Alexa link for \"$label\" didn't work (error ${resp.code}). Copy it again from virtualsmarthome.xyz.")
-            }
-        } catch (e: IOException) {
-            throw PlugException("Couldn't reach the Alexa routine trigger. Check your internet connection.")
-        }
-    }
 }
 
 /** The 2-hour check: an alarm shows a notification with "Keep on 2 more hours" / "Turn off now". */
@@ -420,8 +337,7 @@ object PlugAlarm {
         val open = PendingIntent.getActivity(context, 4,
             Intent(context, MainActivity::class.java).putExtra("type", "plug").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val text = if (c.kind == PlugKind.SHELLY) "It's been on for 2 hours. It turns off by itself in 5 minutes unless you keep it on."
-                   else "It's been on for 2 hours, so your Alexa routine turns it off now. Keep it on for 2 more hours?"
+        val text = "It's been on for 2 hours. It turns off by itself in 5 minutes unless you keep it on."
         val n = NotificationCompat.Builder(context, PlugController.CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_flame)
             .setContentTitle("${c.name} is still on")
