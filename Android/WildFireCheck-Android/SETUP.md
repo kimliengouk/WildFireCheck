@@ -116,7 +116,7 @@ Fire data (every 5 min) ─▶ server matches fires to subscriber homes
 
 ## Plug tab: smart plug (2026-12-17)
 
-Buttons: **On 15 min**, **On 30 min**, **On till I turn off**, **Turn off**. Setup is the gear on the Plug tab; each person picks the plug they own.
+Controls: a **minutes box** (1–120, default 15, − / + by 5, remembers the last value) with **Turn on for N min**, plus **On till I turn off** and **Turn off**. With Alexa the box becomes a choice of the timed routines the person set up (two, default 15 and 30 min). Setup is the gear on the Plug tab; each person picks the plug they own. User guide: https://www.wildfirecheck.com/smart-plug-guide.html (linked at the bottom of the Plug tab).
 
 **Shelly Plus Plug US (recommended)**
 - At home: the app calls the plug directly on Wi-Fi, `http://<IP>/rpc/Switch.Set?id=0&on=true&toggle_after=900`.

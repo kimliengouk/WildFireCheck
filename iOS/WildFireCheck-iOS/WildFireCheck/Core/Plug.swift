@@ -58,8 +58,20 @@ struct PlugConfig: Codable, Equatable {
     var shellyServer = ""    // Shelly app → User settings → Authorization cloud key → Server
     var connection: PlugConnection = .auto
     // Alexa: links from the URL Routine Trigger skill
-    var alexa15 = ""
-    var alexa30 = ""
+    var alexa15 = ""         // link for timed routine 1
+    var alexa30 = ""         // link for timed routine 2
+    var alexaMinutes1: Int?  // minutes of timed routine 1 (default 15)
+    var alexaMinutes2: Int?  // minutes of timed routine 2 (default 30)
+
+    var alexaMin1: Int { alexaMinutes1 ?? 15 }
+    var alexaMin2: Int { alexaMinutes2 ?? 30 }
+    /// Durations the person set up as Alexa routines (Alexa can't take any number of minutes).
+    var alexaDurations: [Int] {
+        var d: [Int] = []
+        if !alexa15.isEmpty { d.append(alexaMin1) }
+        if !alexa30.isEmpty && !d.contains(alexaMin2) { d.append(alexaMin2) }
+        return d.sorted()
+    }
     var alexaOn = ""
     var alexaOff = ""
 }
@@ -79,6 +91,8 @@ final class PlugController {
 
     static let holdLimit: TimeInterval = 2 * 3600   // "On till I turn off": ask after 2 hours
     static let holdGrace: TimeInterval = 5 * 60     // …and turn off 5 minutes later if nobody answers (Shelly)
+    static let minMinutes = 1
+    static let maxMinutes = 120                     // longer runs use "On till I turn off" (asks every 2 hours)
 
     private(set) var config: PlugConfig
     var isOn: Bool?            // nil = not known yet
@@ -140,14 +154,22 @@ final class PlugController {
 
     // MARK: Buttons
 
-    /// "On 15 min" / "On 30 min"
+    /// "Turn on" for the minutes in the box (Shelly: any 1–120; Alexa: one of the routines set up)
     func turnOn(minutes: Int) async {
+        guard (Self.minMinutes...Self.maxMinutes).contains(minutes) else {
+            error = "Enter between \(Self.minMinutes) and \(Self.maxMinutes) minutes. For longer, use On till I turn off."
+            return
+        }
         cancelHoldNotification()
         let seconds = minutes * 60
-        await run(success: "On for \(minutes) minutes.") {
+        await run(success: "On for \(minutes) minute\(minutes == 1 ? "" : "s").") {
             switch self.config.kind {
             case .shelly: try await self.shellySet(on: true, toggleAfter: seconds)
-            case .alexa: try await self.alexa(minutes == 15 ? self.config.alexa15 : self.config.alexa30, label: "On \(minutes) min")
+            case .alexa:
+                let link = minutes == self.config.alexaMin1 && !self.config.alexa15.isEmpty ? self.config.alexa15
+                         : minutes == self.config.alexaMin2 && !self.config.alexa30.isEmpty ? self.config.alexa30 : ""
+                if link.isEmpty { throw PlugError("There's no Alexa routine for \(minutes) minutes. Add one in the plug setup (tap the gear).") }
+                try await self.alexa(link, label: "On \(minutes) min")
             }
             self.setState(on: true, mode: .timed, endsAt: Date().addingTimeInterval(TimeInterval(seconds)))
         }

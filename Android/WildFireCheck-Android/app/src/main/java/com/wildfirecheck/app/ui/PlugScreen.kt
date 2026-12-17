@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Power
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -29,6 +32,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,7 +55,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -65,7 +72,7 @@ import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
-/** Plug tab: switch a smart plug on for 15 or 30 minutes, or until you turn it off (2-hour safety check). */
+/** Plug tab: switch a smart plug on for a number of minutes (default 15), or until you turn it off (2-hour safety check). */
 @Composable
 fun PlugScreen(onAskNotifications: () -> Unit) {
     val context = LocalContext.current
@@ -91,10 +98,7 @@ fun PlugScreen(onAskNotifications: () -> Unit) {
             SetupPrompt { showSetup = true }
         } else {
             StatusCard()
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PlugButton("On 15 min", Icons.Filled.Timer, Brand.Ember, Modifier.weight(1f)) { scope.launch { plug.turnOn(context, 15) } }
-                PlugButton("On 30 min", Icons.Filled.Timer, Brand.Ember, Modifier.weight(1f)) { scope.launch { plug.turnOn(context, 30) } }
-            }
+            TimerCard { minutes -> scope.launch { plug.turnOn(context, minutes) } }
             PlugButton("On till I turn off", Icons.Filled.Power, Brand.EmberDark, Modifier.fillMaxWidth(),
                 note = "After 2 hours you'll be asked to keep it on; no answer turns it off.") {
                 onAskNotifications() // the 2-hour question is a notification (Android 13+ asks once)
@@ -115,11 +119,76 @@ fun PlugScreen(onAskNotifications: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+
+        val uri = LocalUriHandler.current
+        TextButton(onClick = { uri.openUri("https://www.wildfirecheck.com/smart-plug-guide.html") }) {
+            Text("How to use the Plug tab", color = Brand.Ember, fontWeight = FontWeight.SemiBold)
+        }
     }
 
     if (showSetup) PlugSetupSheet(onDismiss = { showSetup = false })
 }
 
+
+/** "Turn on for [15] minutes" with − / + and the Turn on button. Alexa: pick one of the routines set up. */
+@Composable
+private fun TimerCard(onTurnOn: (Int) -> Unit) {
+    val plug = PlugController
+    val focus = LocalFocusManager.current
+    var text by rememberSaveable { mutableStateOf(plug.lastMinutes.toString()) }
+    val minutes = text.toIntOrNull()
+    val valid = minutes != null && minutes in PlugController.MIN_MINUTES..PlugController.MAX_MINUTES
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Turn on for", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (plug.config.kind == PlugKind.SHELLY) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilledTonalIconButton(onClick = {
+                        val m = minutes ?: 15
+                        text = (if (m % 5 == 0) m - 5 else m - m % 5).coerceAtLeast(PlugController.MIN_MINUTES).toString()
+                    }, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.Remove, contentDescription = "5 minutes less") }
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { v -> text = v.filter { it.isDigit() }.take(3) },
+                        singleLine = true,
+                        isError = !valid,
+                        textStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+                        modifier = Modifier.width(96.dp),
+                    )
+                    FilledTonalIconButton(onClick = {
+                        val m = minutes ?: 15
+                        text = (m - m % 5 + 5).coerceAtMost(PlugController.MAX_MINUTES).toString()
+                    }, modifier = Modifier.size(48.dp)) { Icon(Icons.Filled.Add, contentDescription = "5 minutes more") }
+                    Text("minutes", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    if (valid) "1 to 120 minutes. The plug turns itself off when the time is up."
+                    else "Enter between 1 and 120 minutes. For longer, use On till I turn off.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (valid) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                )
+            } else {
+                val choices = plug.config.alexaDurations
+                if (choices.isEmpty()) {
+                    Text("Add a timed Alexa routine in the plug setup.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    LaunchedEffect(choices) { if ((minutes ?: -1) !in choices) text = choices.first().toString() }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        choices.forEach { m -> FilterChip(selected = minutes == m, onClick = { text = m.toString() }, label = { Text("$m min") }) }
+                    }
+                }
+            }
+            PlugButton(
+                if (valid) "Turn on for $minutes min" else "Turn on", Icons.Filled.Timer, Brand.Ember, Modifier.fillMaxWidth(),
+            ) {
+                focus.clearFocus()
+                if (valid) onTurnOn(minutes!!)
+            }
+        }
+    }
+}
 
 @Composable
 private fun StatusCard() {
@@ -185,7 +254,7 @@ private fun SetupPrompt(onSetup: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(Icons.Filled.Power, contentDescription = null, tint = Brand.Ember, modifier = Modifier.size(44.dp))
         Text("Control a smart plug", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text("Turn on whatever is plugged in (for example your sprinkler pump) for 15 minutes, 30 minutes, or until you turn it off, from anywhere.",
+        Text("Turn on whatever is plugged in (for example your sprinkler pump) for as many minutes as you choose, or until you turn it off, from anywhere.",
             textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(onClick = onSetup) { Text("Set up your plug") }
     }
@@ -254,10 +323,11 @@ private fun PlugSetupSheet(onDismiss: () -> Unit) {
                     "   • Plug 30 min → plug On → Wait 30 minutes → plug Off\n" +
                     "   • Plug on → plug On → Wait 2 hours → plug Off (safety limit)\n" +
                     "   • Plug off → plug Off\n" +
+                    "   You can pick other times for the two timed routines; enter the same minutes below.\n" +
                     "4. Copy each trigger's link from the website into the fields below.")
                 Section("Routine links")
-                Field("On 15 min link", c.alexa15, KeyboardType.Uri) { c = c.copy(alexa15 = it) }
-                Field("On 30 min link", c.alexa30, KeyboardType.Uri) { c = c.copy(alexa30 = it) }
+                RoutineRow("Timed routine 1", c.alexaMin1, c.alexa15, { c = c.copy(alexaMin1 = it) }, { c = c.copy(alexa15 = it) })
+                RoutineRow("Timed routine 2", c.alexaMin2, c.alexa30, { c = c.copy(alexaMin2 = it) }, { c = c.copy(alexa30 = it) })
                 Field("On till I turn off link", c.alexaOn, KeyboardType.Uri) { c = c.copy(alexaOn = it) }
                 Field("Turn off link", c.alexaOff, KeyboardType.Uri) { c = c.copy(alexaOff = it) }
                 Hint("Anyone with these links can start the routines, so keep them private. With Alexa the app can't see whether the plug is on. For that, and for the 'Keep on' button after 2 hours, use a Shelly plug.")
@@ -282,6 +352,22 @@ private fun Field(label: String, value: String, type: KeyboardType = KeyboardTyp
         visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Composable
+private fun RoutineRow(title: String, minutes: Int, link: String, onMinutes: (Int) -> Unit, onLink: (String) -> Unit) {
+    var m by remember { mutableStateOf(minutes.toString()) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        OutlinedTextField(
+            value = m,
+            onValueChange = { v -> m = v.filter { it.isDigit() }.take(3); m.toIntOrNull()?.let(onMinutes) },
+            singleLine = true, modifier = Modifier.width(80.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            suffix = { Text("min") },
+        )
+    }
+    Field("Link", link, KeyboardType.Uri, onChange = onLink)
 }
 
 @Composable

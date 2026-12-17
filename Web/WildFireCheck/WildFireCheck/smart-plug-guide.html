@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart plug guide: turn your sprinkler pump on from your phone | WildFireCheck</title>
+    <meta name="description" content="How to use the Plug tab in the WildFireCheck app: turn a smart plug (for example your sprinkler pump) on for a set number of minutes or until you turn it off, at home or away." />
+    <link rel="canonical" href="https://www.wildfirecheck.com/smart-plug-guide.html" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#ee5a2b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WildFireCheck" />
+    <meta property="og:url" content="https://www.wildfirecheck.com/smart-plug-guide.html" />
+    <meta property="og:title" content="Smart plug guide | WildFireCheck" />
+    <meta property="og:description" content="How to use the Plug tab in the WildFireCheck app: turn a smart plug (for example your sprinkler pump) on for a set number of minutes or until you turn it off, at home or away." />
+    <meta property="og:image" content="https://www.wildfirecheck.com/Media/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="geo.region" content="US-CA" />
+    <meta name="geo.placename" content="Yorba Linda, California" />
+    <link rel="icon" href="/Media/wildfirecheckicon.ico" sizes="any" />
+    <link rel="icon" href="/Media/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/Media/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/style/css/wfc.css?v=20261026a" />
+    <script src="/style/js/wfc-track.js?v=20261020" defer></script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@700;800&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@700;800&amp;display=swap" /></noscript>
+    <style>
+        .g-sec { padding: 56px 0; }
+        .g-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; }
+        .g-grid.rev { grid-template-columns: 300px minmax(0, 1fr); }
+        .g-shot img { width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 28px rgba(28,31,35,.16)); }
+        .g-shot figcaption { font-size: .875rem; color: var(--muted); text-align: center; margin-top: 10px; }
+        .g-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 28px; justify-content: center; margin-top: 28px; }
+        .g-num { list-style: none; padding: 0; margin: 18px 0 0; counter-reset: n; }
+        .g-num li { position: relative; padding: 0 0 14px 46px; counter-increment: n; }
+        .g-num li::before { content: counter(n); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%; background: #1f6feb; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: .95rem; }
+        .g-steps { counter-reset: s; list-style: none; padding: 0; margin: 18px 0 0; }
+        .g-steps li { position: relative; padding: 0 0 16px 46px; counter-increment: s; }
+        .g-steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%; background: var(--ember); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .g-steps b, .g-num b { color: var(--ink); }
+        .g-tip { background: var(--ember-50); border: 1px solid var(--ember-100); border-radius: var(--radius); padding: 14px 18px; margin-top: 16px; }
+        .g-warn { background: var(--warn-50); border: 1px solid #f1d9a6; border-radius: var(--radius); padding: 14px 18px; margin-top: 16px; }
+        .g-ok { background: var(--safe-50); border: 1px solid #bfe3cf; border-radius: var(--radius); padding: 14px 18px; margin-top: 16px; }
+        .g-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: .975rem; }
+        .g-table th, .g-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+        .g-table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+        .g-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+        .g-toc a { padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: .925rem; }
+        .g-toc a:hover { border-color: var(--ember); color: var(--ember-700); }
+        .g-faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+        .g-faq summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+        .g-faq details p { margin: 10px 0 0; }
+        kbd { font-family: inherit; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px; padding: 1px 7px; font-size: .92em; }
+        @media (max-width: 860px) { .g-grid, .g-grid.rev { grid-template-columns: 1fr; gap: 28px; } .g-shot { max-width: 300px; margin: 0 auto; } .g-grid.rev .g-shot { order: 2; } }
+    </style>
+</head>
+<body>
+    <header class="site-nav" id="siteNav">
+        <div class="wrap">
+            <a class="brand" href="/" title="WildFireCheck home"><img src="/Media/wildfirecheck-log.png" width="158" height="38" alt="WildFireCheck" /></a>
+            <nav class="nav-links" aria-label="Main">
+                <a href="/#live">Live map</a>
+                <a href="/community.html">Community</a>
+                <a href="/wildfire-alerts.html">Email alerts</a>
+                <a href="/presoak-system.html">Pre-soak system</a>
+                <a href="/wildfire-home-protection-resources.html">Resources</a>
+            </nav>
+            <div class="nav-actions">
+                <a class="btn btn-primary" href="/#subscribe">Get alerts</a>
+            </div>
+            <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false" onclick="var n=document.getElementById('siteNav');this.setAttribute('aria-expanded',n.classList.toggle('is-open'))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <div class="wrap">
+                <div class="eyebrow">App guide · Plug tab</div>
+                <h1>Turn your sprinkler pump on from your phone</h1>
+                <p class="lead">The Plug tab in the WildFireCheck app switches a smart plug on for as many minutes as you choose, or until you turn it off. It works at home on Wi-Fi and from anywhere through the internet, and it always turns itself off when the time is up.</p>
+                <nav class="g-toc" aria-label="On this page">
+                    <a href="#glance">The Plug tab</a>
+                    <a href="#timed">Turn on for a set time</a>
+                    <a href="#hold">On till I turn off</a>
+                    <a href="#shelly">Set up a Shelly plug</a>
+                    <a href="#alexa">Set up an Amazon plug</a>
+                    <a href="#safety">Safety</a>
+                    <a href="#faq">Questions</a>
+                </nav>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="wrap">
+                <div class="cards">
+                    <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>The WildFireCheck app</h3><p>On iPhone (iOS 17 or later) or Android (8.0 or later). Open the <b>Plug</b> tab at the bottom.</p></div>
+                    <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></svg></div><h3>A smart plug</h3><p><b>Shelly Plus Plug US</b> (recommended) or an <b>Amazon Smart Plug</b> with Alexa. Plug your pump or other device into it.</p></div>
+                    <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg></div><h3>Home Wi-Fi</h3><p>The plug joins your home Wi-Fi once. After that you can switch it at home or from anywhere.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="g-sec bg-surface" id="glance">
+            <div class="wrap g-grid">
+                <div>
+                    <div class="eyebrow">At a glance</div>
+                    <h2>The Plug tab</h2>
+                    <p class="lead">Everything is on one screen. The numbers match the picture.</p>
+                    <ol class="g-num">
+                        <li><b>Status.</b> Green means on. It shows when the plug turns off and how many minutes are left, and whether you're connected through home Wi-Fi or the internet.</li>
+                        <li><b>Minutes.</b> Type a number from 1 to 120, or tap <kbd>−</kbd> and <kbd>+</kbd> to change it by 5. It starts at 15 and remembers the last time you used.</li>
+                        <li><b>Turn on for … min.</b> Turns the plug on for that many minutes. The plug turns itself off when the time is up.</li>
+                        <li><b>On till I turn off.</b> Stays on until you turn it off. Every 2 hours your phone asks whether to keep it on.</li>
+                        <li><b>Turn off.</b> Turns the plug off now.</li>
+                        <li><b>Settings (gear).</b> Choose your plug and enter its details. You only do this once.</li>
+                    </ol>
+                </div>
+                <figure class="g-shot"><img src="/Media/guide/plug-tab.png" width="585" height="1258" alt="The Plug tab: status card, minutes box with minus and plus buttons, Turn on for 15 min, On till I turn off, Turn off, and the settings gear" loading="lazy" /><figcaption>The Plug tab on iPhone</figcaption></figure>
+            </div>
+        </section>
+
+        <section class="g-sec" id="timed">
+            <div class="wrap g-grid rev">
+                <figure class="g-shot"><img src="/Media/guide/plug-on.png" width="585" height="1258" alt="The plug is on, with the time it turns off and a countdown of the minutes left" loading="lazy" /><figcaption>On, with the countdown</figcaption></figure>
+                <div>
+                    <div class="eyebrow">Most common</div>
+                    <h2>Turn on for a set time</h2>
+                    <ol class="g-steps">
+                        <li>Open the app and tap <b>Plug</b> at the bottom.</li>
+                        <li>Set the <b>minutes</b>: type a number, or tap <kbd>−</kbd> / <kbd>+</kbd>. For example, 15 minutes to wet the roof and yard.</li>
+                        <li>Tap <b>Turn on for 15 min</b>. The circle turns green and the countdown starts.</li>
+                        <li>That's it. You can close the app or put your phone away: <b>the plug turns itself off</b> when the time is up, even without internet.</li>
+                    </ol>
+                    <div class="g-tip"><b>Need it off sooner?</b> Tap <b>Turn off</b> at any time. <b>Need longer than 2 hours?</b> Use <b>On till I turn off</b>.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="g-sec bg-surface" id="hold">
+            <div class="wrap">
+                <div class="eyebrow">For long runs</div>
+                <h2>On till I turn off</h2>
+                <p class="lead">Use this when you don't know how long you need, for example while a fire is close. It stays on until you tap <b>Turn off</b>, with a safety check every 2 hours so it never runs forever by mistake.</p>
+                <ol class="g-steps">
+                    <li>Tap <b>On till I turn off</b>. The first time, allow notifications when your phone asks.</li>
+                    <li>After <b>2 hours</b> your phone shows <i>"Sprinkler pump is still on"</i>, even on the lock screen.</li>
+                    <li>Press and hold the notification (iPhone) or tap the arrow (Android), then choose <b>Keep on 2 more hours</b> or <b>Turn off now</b>.</li>
+                    <li><b>No answer?</b> The plug turns itself off 5 minutes later. That's on purpose: if you're away from your phone, the pump won't run all night.</li>
+                </ol>
+                <div class="g-shots">
+                    <figure class="g-shot"><img src="/Media/guide/plug-hold.png" width="585" height="1258" alt="On till I turn off is running, with the time of the next safety check" loading="lazy" /><figcaption>Running, with the next safety check</figcaption></figure>
+                    <figure class="g-shot"><img src="/Media/guide/notification.png" width="585" height="1108" alt="Lock screen notification: Sprinkler pump is still on, with the buttons Keep on 2 more hours and Turn off now" loading="lazy" /><figcaption>The 2-hour check on the lock screen</figcaption></figure>
+                </div>
+            </div>
+        </section>
+
+        <section class="g-sec" id="shelly">
+            <div class="wrap g-grid">
+                <div>
+                    <div class="eyebrow">Recommended · one-time setup</div>
+                    <h2>Set up a Shelly plug</h2>
+                    <p>A Shelly Plus Plug US keeps its own timer, so it turns off on time even if your phone or internet goes down. You'll need the free <b>Shelly Smart Control</b> app once.</p>
+                    <ol class="g-steps">
+                        <li><b>In the Shelly app</b>, create a free account and add your plug. The app connects it to your home Wi-Fi.</li>
+                        <li>Still in the Shelly app, open your plug → <b>Settings → Device information</b>. Note the <b>IP address</b> and <b>Device ID</b>.</li>
+                        <li>Open <b>User settings → Authorization cloud key</b>. Copy the <b>key</b> and the <b>server</b>. This lets you switch the plug when you're away from home.</li>
+                        <li>For extra safety, on your plug set <b>Power on default mode → Off</b>, and under <b>Timers</b> set <b>Auto off</b> to 2 hours 5 minutes.</li>
+                        <li><b>In WildFireCheck</b>, open the Plug tab → tap the <b>gear</b> → choose <b>Shelly</b>. Give it a name (for example "Sprinkler pump") and fill in the details from steps 2 and 3.</li>
+                        <li>Tap <b>Test connection</b>. On iPhone, tap <b>Allow</b> when asked about devices on your local network. You should see <i>"Connected via home Wi-Fi"</i>. Tap <b>Save</b>.</li>
+                    </ol>
+                    <div class="g-tip"><b>Only want control at home?</b> The IP address alone is enough. <b>Changed your Shelly password?</b> The cloud key changes too. Copy the new one into the gear settings.</div>
+                </div>
+                <figure class="g-shot"><img src="/Media/guide/setup-shelly.png" width="585" height="1144" alt="Plug setup screen for a Shelly plug: name, IP address, device ID, server, cloud key, connect automatically, and Test connection" loading="lazy" /><figcaption>Plug setup for Shelly</figcaption></figure>
+            </div>
+        </section>
+
+        <section class="g-sec bg-surface" id="alexa">
+            <div class="wrap g-grid rev">
+                <figure class="g-shot"><img src="/Media/guide/setup-alexa.png" width="585" height="1144" alt="Plug setup screen for an Amazon plug: two timed routines with minutes and links, plus links for on and off" loading="lazy" /><figcaption>Plug setup for Amazon (Alexa)</figcaption></figure>
+                <div>
+                    <div class="eyebrow">One-time setup</div>
+                    <h2>Set up an Amazon Smart Plug</h2>
+                    <p>Amazon doesn't let other apps switch its plug directly, so WildFireCheck starts <b>Alexa routines</b> you create once, using the free <b>URL Routine Trigger</b> Alexa skill.</p>
+                    <ol class="g-steps">
+                        <li>Go to <b>virtualsmarthome.xyz/url_routine_trigger</b>, sign in with your Amazon account, and create 4 triggers: <i>Plug 15 min</i>, <i>Plug 30 min</i>, <i>Plug on</i> and <i>Plug off</i>.</li>
+                        <li>In the <b>Alexa app</b>, enable the <b>URL Routine Trigger</b> skill. The triggers appear as doorbells.</li>
+                        <li>Create 4 routines, each started by one of those doorbells:<br />
+                            Plug 15 min → plug <b>On</b> → <b>Wait 15 minutes</b> → plug <b>Off</b><br />
+                            Plug 30 min → plug <b>On</b> → <b>Wait 30 minutes</b> → plug <b>Off</b><br />
+                            Plug on → plug <b>On</b> → <b>Wait 2 hours</b> → plug <b>Off</b><br />
+                            Plug off → plug <b>Off</b></li>
+                        <li>In WildFireCheck: <b>gear → Amazon (Alexa)</b>. Paste each trigger's link, and enter the minutes of your two timed routines (15 and 30, or your own).</li>
+                    </ol>
+                    <p>On the Plug tab you then pick <b>15 min</b> or <b>30 min</b> instead of typing minutes, because Alexa can only run the routines you set up.</p>
+                    <div class="g-warn"><b>Good to know:</b> with Alexa the app can't see whether the plug is on, so it shows the last button you pressed. Alexa's cloud also has to send the final "off". If your Wi-Fi or Amazon is down at that moment, the plug can stay on. <b>For a pump, a Shelly plug is the safer choice.</b></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="g-sec" id="safety">
+            <div class="wrap">
+                <div class="eyebrow">Peace of mind</div>
+                <h2>What if my phone loses connection?</h2>
+                <p class="lead">With a Shelly plug, the timer lives <b>inside the plug</b>. A lost connection can only mean it turns off early, never that it stays on.</p>
+                <table class="g-table">
+                    <thead><tr><th>What happens</th><th>Shelly plug</th><th>Amazon plug (Alexa)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Can't connect when you tap Turn on</td><td>Stays <b>off</b>. The app shows a message.</td><td>Stays <b>off</b>.</td></tr>
+                        <tr><td>Phone or internet goes down while it's on</td><td>Turns <b>off on time</b> by itself.</td><td>Alexa turns it off on time, if the plug's Wi-Fi and Amazon are working.</td></tr>
+                        <tr><td>Nobody answers the 2-hour check</td><td>Turns <b>off</b> 5 minutes later.</td><td>The routine turns it off at 2 hours.</td></tr>
+                        <tr><td>Power cut while it's on</td><td>Comes back <b>off</b> if <i>Power on default mode</i> is set to Off.</td><td>Depends on the plug.</td></tr>
+                        <tr><td>Turned on with the button on the plug</td><td>Turns off after 2 h 5 min if <i>Auto off</i> is set.</td><td>Stays on until turned off.</td></tr>
+                    </tbody>
+                </table>
+                <div class="g-ok"><b>Before you rely on it:</b> plug in your pump, tap <b>Turn on for 1 min</b>, and check it turns off by itself. Also check the plug's maximum power (printed on it) covers your pump, and use an outdoor-rated plug or a weatherproof box outside.</div>
+            </div>
+        </section>
+
+        <section class="g-sec bg-surface">
+            <div class="wrap g-grid">
+                <div>
+                    <div class="eyebrow">Android</div>
+                    <h2>The same on Android</h2>
+                    <p>The Android app has the same Plug tab, buttons and setup. The gear and a refresh button are at the top right. The 2-hour check appears as a notification with the same two buttons. Tap the arrow on the notification to see them.</p>
+                    <p>If the notification can be a few minutes late while your phone is asleep, don't worry: a Shelly plug still turns itself off on time.</p>
+                </div>
+                <figure class="g-shot"><img src="/Media/guide/android-plug.png" width="585" height="1258" alt="The Plug tab on Android with the same minutes box and buttons" loading="lazy" /><figcaption>The Plug tab on Android</figcaption></figure>
+            </div>
+        </section>
+
+        <section class="g-sec" id="faq">
+            <div class="wrap">
+                <div class="eyebrow">Questions</div>
+                <h2>Common questions</h2>
+                <div class="g-faq">
+                    <details><summary>Do I have to pay for anything?</summary><p>No. The WildFireCheck app, the Shelly account and cloud control, Alexa routines and the URL Routine Trigger skill are all free. You only buy the plug.</p></details>
+                    <details><summary>Do I need to keep the Shelly app?</summary><p>Only for the first setup. After that you can delete it; WildFireCheck keeps working at home and away. Keep it if you want Shelly's update reminders.</p></details>
+                    <details><summary>It says "Couldn't reach the plug on your Wi-Fi"</summary><p>Check the plug has power and its light is on, and that your phone is on the same Wi-Fi. The plug's IP address may have changed: check it in the Shelly app. Reserving the address in your router stops it from changing.</p></details>
+                    <details><summary>It says "The plug has a password set"</summary><p>Turn off the plug's password in the Shelly app (plug → Settings → Authentication), or set Connect to "Shelly Cloud only" in the gear settings.</p></details>
+                    <details><summary>Remote control stopped working</summary><p>If you changed your Shelly password, the cloud key changed too. Copy the new Authorization cloud key from the Shelly app into the gear settings.</p></details>
+                    <details><summary>Can I run it longer than 120 minutes?</summary><p>Yes. Use <b>On till I turn off</b> and tap <b>Keep on 2 more hours</b> when your phone asks.</p></details>
+                    <details><summary>What can I plug in?</summary><p>Anything within the plug's maximum power (printed on the plug), such as a sprinkler pump. Check your pump's watts or amps first, and use an outdoor-rated plug outdoors.</p></details>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="wrap">
+                <div class="guide-strip">
+                    <div>
+                        <h2>Want help setting it up?</h2>
+                        <p>See the pre-soak sprinkler system, or ask us to install it for you.</p>
+                    </div>
+                    <div class="btns">
+                        <a class="btn btn-primary" href="/presoak-system.html">Pre-soak system</a>
+                        <a class="btn" href="/installation-service.html">Installation help</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <img src="/Media/wildfirecheck-log.png" width="150" height="36" alt="WildFireCheck" loading="lazy" />
+                    <p>A community wildfire safety network. Built and maintained by a Yorba Linda resident, CA 92887.</p>
+                </div>
+                <div>
+                    <h4>WildFireCheck</h4>
+                    <ul>
+                        <li><a href="/#live">Live wildfire map</a></li>
+                        <li><a href="/wildfire-alerts.html">Email alerts</a></li>
+                        <li><a href="/presoak-system.html">360&deg; pre-soak system</a></li>
+                        <li><a href="/installation-service.html">Installation service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Learn &amp; contact</h4>
+                    <ul>
+                        <li><a href="/diy-wildfire-protection-system-complete-guide">DIY protection guide</a></li>
+                        <li><a href="/community.html">Neighborhood community chat</a></li>
+                        <li><a href="/wildfire-home-protection-resources.html">Home protection resources</a></li>
+                        <li><a href="mailto:info@wildfirecheck.com?subject=WildFireCheck">info@wildfirecheck.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2025&ndash;present WildFireCheck. All rights reserved.</span>
+                <span class="footer-legal"><a href="/privacy-policy.html">Privacy policy</a> &middot; <a href="/community-guidelines.html">Community rules</a></span>
+                <span>Informational only. Always follow official evacuation orders.</span>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

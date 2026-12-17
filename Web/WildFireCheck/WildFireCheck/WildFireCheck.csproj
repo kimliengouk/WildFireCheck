@@ -218,8 +218,16 @@
     <Content Include="diy-wildfire-protection-system-complete-guide.aspx" />
     <Content Include="installation-service.html" />
     <Content Include="presoak-system.html" />
+    <Content Include="smart-plug-guide.html" />
     <Content Include="style\css\diywildfirecheck.css" />
     <Content Include="google7485edbf9103d353.html" />
+    <Content Include="Media\guide\android-plug.png" />
+    <Content Include="Media\guide\notification.png" />
+    <Content Include="Media\guide\plug-hold.png" />
+    <Content Include="Media\guide\plug-on.png" />
+    <Content Include="Media\guide\plug-tab.png" />
+    <Content Include="Media\guide\setup-alexa.png" />
+    <Content Include="Media\guide\setup-shelly.png" />
     <Content Include="Media\venmo-support.png" />
     <Content Include="Media\wildfire-check-logo.png" />
     <Content Include="Media\wildfirecheck-log.png" />

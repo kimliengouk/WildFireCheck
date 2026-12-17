@@ -68,11 +68,18 @@ data class PlugConfig(
     val shellyServer: String = "",
     val authKey: String = "",
     val connection: PlugConnection = PlugConnection.AUTO,
-    val alexa15: String = "",
-    val alexa30: String = "",
+    val alexa15: String = "",          // link for timed routine 1
+    val alexa30: String = "",          // link for timed routine 2
+    val alexaMin1: Int = 15,           // minutes of timed routine 1
+    val alexaMin2: Int = 30,           // minutes of timed routine 2
     val alexaOn: String = "",
     val alexaOff: String = "",
 ) {
+    /** Durations the person set up as Alexa routines (Alexa can't take any number of minutes). */
+    val alexaDurations get() = buildList {
+        if (alexa15.isNotBlank()) add(alexaMin1)
+        if (alexa30.isNotBlank() && alexaMin2 !in this) add(alexaMin2)
+    }.sorted()
     val hasLocal get() = shellyIp.isNotBlank()
     val hasCloud get() = shellyDeviceId.isNotBlank() && shellyServer.isNotBlank() && authKey.isNotBlank()
     val isConfigured get() = when (kind) {
@@ -86,6 +93,8 @@ class PlugException(message: String) : Exception(message)
 object PlugController {
     const val HOLD_LIMIT_MS = 2 * 60 * 60 * 1000L   // ask after 2 hours
     const val HOLD_GRACE_MS = 5 * 60 * 1000L        // Shelly turns off 5 minutes later if nobody answers
+    const val MIN_MINUTES = 1
+    const val MAX_MINUTES = 120                     // longer runs use "On till I turn off" (asks every 2 hours)
     const val CHANNEL = "smart_plug"
     const val NOTIFICATION_ID = 4201
 
@@ -109,6 +118,9 @@ object PlugController {
         private set
     var via by mutableStateOf<String?>(null)
         private set
+    /** Minutes last used with "Turn on" (the box starts with it; 15 the first time). */
+    var lastMinutes by mutableStateOf(15)
+        private set
 
     private val local = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(4, TimeUnit.SECONDS).build()
     private val cloud = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build()
@@ -128,7 +140,10 @@ object PlugController {
             alexa30 = prefs.getString("alexa30", "") ?: "",
             alexaOn = prefs.getString("alexaOn", "") ?: "",
             alexaOff = prefs.getString("alexaOff", "") ?: "",
+            alexaMin1 = prefs.getInt("alexaMin1", 15),
+            alexaMin2 = prefs.getInt("alexaMin2", 30),
         )
+        lastMinutes = prefs.getInt("minutes", 15)
         mode = runCatching { PlugMode.valueOf(prefs.getString("mode", "OFF")!!) }.getOrDefault(PlugMode.OFF)
         endsAt = prefs.getLong("endsAt", 0L).takeIf { it > 0 }
         if ((endsAt ?: Long.MAX_VALUE) < System.currentTimeMillis()) { mode = PlugMode.OFF; endsAt = null }
@@ -144,6 +159,7 @@ object PlugController {
             .putString("connection", c.connection.name)
             .putString("alexa15", c.alexa15.trim()).putString("alexa30", c.alexa30.trim())
             .putString("alexaOn", c.alexaOn.trim()).putString("alexaOff", c.alexaOff.trim())
+            .putInt("alexaMin1", c.alexaMin1.coerceIn(MIN_MINUTES, MAX_MINUTES)).putInt("alexaMin2", c.alexaMin2.coerceIn(MIN_MINUTES, MAX_MINUTES))
             .apply()
         isOn = null; via = null; error = null; message = null
     }
@@ -155,12 +171,30 @@ object PlugController {
 
     // ------------------------------------------------------------ buttons
 
-    suspend fun turnOn(context: Context, minutes: Int) = perform("On for $minutes minutes.") {
+    /** "Turn on" for the minutes in the box (Shelly: any 1–120; Alexa: one of the routines set up). */
+    suspend fun turnOn(context: Context, minutes: Int): Boolean {
+        if (minutes !in MIN_MINUTES..MAX_MINUTES) {
+            error = "Enter between $MIN_MINUTES and $MAX_MINUTES minutes. For longer, use On till I turn off."
+            return false
+        }
+        lastMinutes = minutes
+        prefs.edit().putInt("minutes", minutes).apply()
+        return turnOnFor(context, minutes)
+    }
+
+    private suspend fun turnOnFor(context: Context, minutes: Int) = perform("On for $minutes minute${if (minutes == 1) "" else "s"}.") {
         PlugAlarm.cancel(context)
         val seconds = minutes * 60
         when (config.kind) {
             PlugKind.SHELLY -> shellySet(true, seconds)
-            PlugKind.ALEXA -> alexa(if (minutes == 15) config.alexa15 else config.alexa30, "On $minutes min")
+            PlugKind.ALEXA -> {
+                val link = when {
+                    minutes == config.alexaMin1 && config.alexa15.isNotBlank() -> config.alexa15
+                    minutes == config.alexaMin2 && config.alexa30.isNotBlank() -> config.alexa30
+                    else -> throw PlugException("There's no Alexa routine for $minutes minutes. Add one in the plug setup.")
+                }
+                alexa(link, "On $minutes min")
+            }
         }
         setState(true, PlugMode.TIMED, System.currentTimeMillis() + seconds * 1000L)
     }

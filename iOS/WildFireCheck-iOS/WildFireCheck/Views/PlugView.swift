@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// Plug tab: switch a smart plug on for 15 or 30 minutes, or until you turn it off (2-hour safety check).
+/// Plug tab: switch a smart plug on for a number of minutes (default 15), or until you turn it off (2-hour safety check).
 struct PlugView: View {
     @State private var plug = PlugController.shared
     @State private var showSetup = false
+    @AppStorage("wfc.plug.minutes") private var minutes = 15   // remembers the last time used
+    @FocusState private var minutesFocused: Bool
 
     var body: some View {
         ScrollView {
@@ -26,6 +28,12 @@ struct PlugView: View {
                 } else {
                     setupPrompt
                 }
+                Link(destination: URL(string: "https://www.wildfirecheck.com/smart-plug-guide.html")!) {
+                    Label("How to use the Plug tab", systemImage: "questionmark.circle")
+                        .font(.footnote.weight(.semibold))
+                }
+                .tint(Brand.ember)
+                .padding(.top, 4)
             }
             .padding(16)
         }
@@ -91,15 +99,71 @@ struct PlugView: View {
 
     private var buttons: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                bigButton("On 15 min", icon: "timer", tint: Brand.ember) { await plug.turnOn(minutes: 15) }
-                bigButton("On 30 min", icon: "timer", tint: Brand.ember) { await plug.turnOn(minutes: 30) }
-            }
+            timerCard
             bigButton("On till I turn off", icon: "power", tint: Brand.emberDark,
                       note: "After 2 hours you'll be asked to keep it on; no answer turns it off.") { await plug.turnOnHold() }
             bigButton("Turn off", icon: "power.circle", tint: Brand.night) { await plug.turnOff() }
         }
         .disabled(plug.busy)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { minutesFocused = false }
+            }
+        }
+    }
+
+    /// "Turn on for [15] minutes" with − / + and the Turn on button.
+    /// Alexa can only run the routines the person set up, so it shows those durations to pick from instead.
+    private var timerCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Turn on for").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            if plug.config.kind == .shelly {
+                HStack(spacing: 10) {
+                    stepButton("minus", label: "5 minutes less") { minutes = max(PlugController.minMinutes, minutes % 5 == 0 ? minutes - 5 : minutes - minutes % 5) }
+                    TextField("15", value: $minutes, format: .number)
+                        .keyboardType(.numberPad)
+                        .focused($minutesFocused)
+                        .multilineTextAlignment(.center)
+                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .frame(width: 90, height: 54)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                        .accessibilityLabel("Minutes")
+                    stepButton("plus", label: "5 minutes more") { minutes = min(PlugController.maxMinutes, minutes - minutes % 5 + 5) }
+                    Text("minutes").font(.headline).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                }
+                Text("1 to 120 minutes. The plug turns itself off when the time is up.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                let choices = plug.config.alexaDurations
+                if choices.isEmpty {
+                    Text("Add a timed Alexa routine in the plug setup (tap the gear).").font(.footnote).foregroundStyle(.secondary)
+                } else {
+                    Picker("Minutes", selection: $minutes) {
+                        ForEach(choices, id: \.self) { Text("\($0) min").tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .onAppear { if !choices.contains(minutes) { minutes = choices[0] } }
+                }
+            }
+            bigButton("Turn on for \(minutes) min", icon: "timer", tint: Brand.ember) {
+                minutesFocused = false
+                await plug.turnOn(minutes: minutes)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(.systemBackground)))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(.separator), lineWidth: 0.5))
+    }
+
+    private func stepButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.title3.weight(.bold)).frame(width: 44, height: 44)
+        }
+        .buttonStyle(.bordered)
+        .clipShape(Circle())
+        .accessibilityLabel(label)
     }
 
     private func bigButton(_ title: String, icon: String, tint: Color, note: String? = nil, action: @escaping () async -> Void) -> some View {
@@ -122,7 +186,7 @@ struct PlugView: View {
         VStack(spacing: 14) {
             Image(systemName: "powerplug").font(.system(size: 44)).foregroundStyle(Brand.ember)
             Text("Control a smart plug").font(.title3.weight(.bold))
-            Text("Turn on whatever is plugged in (for example your sprinkler pump) for 15 minutes, 30 minutes, or until you turn it off, from anywhere.")
+            Text("Turn on whatever is plugged in (for example your sprinkler pump) for as many minutes as you choose, or until you turn it off, from anywhere.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             Button("Set up your plug") { showSetup = true }
@@ -213,7 +277,7 @@ struct PlugSetupView: View {
                 Text("1. Go to **virtualsmarthome.xyz/url_routine_trigger**, sign in with your Amazon account and create 4 triggers: *Plug 15 min*, *Plug 30 min*, *Plug on*, *Plug off*.")
                 Text("2. In the Alexa app, enable the **URL Routine Trigger** skill. The triggers appear as doorbells.")
                 Text("3. Make 4 routines, each started by one of those doorbells:")
-                Text("• Plug 15 min → plug On → Wait 15 minutes → plug Off\n• Plug 30 min → plug On → Wait 30 minutes → plug Off\n• Plug on → plug On → Wait 2 hours → plug Off (safety limit)\n• Plug off → plug Off")
+                Text("• Plug 15 min → plug On → Wait 15 minutes → plug Off\n• Plug 30 min → plug On → Wait 30 minutes → plug Off\n• Plug on → plug On → Wait 2 hours → plug Off (safety limit)\n• Plug off → plug Off\nYou can pick other times for the two timed routines; enter the same minutes below.")
                     .font(.footnote)
                 Text("4. Copy each trigger's link from the website into the fields below.")
             }
@@ -222,14 +286,30 @@ struct PlugSetupView: View {
             Text("How it works")
         }
         Section {
-            TextField("On 15 min link", text: $cfg.alexa15).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-            TextField("On 30 min link", text: $cfg.alexa30).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+            routineRow("Timed routine 1", minutes: Binding(get: { cfg.alexaMin1 }, set: { cfg.alexaMinutes1 = $0 }), link: $cfg.alexa15)
+            routineRow("Timed routine 2", minutes: Binding(get: { cfg.alexaMin2 }, set: { cfg.alexaMinutes2 = $0 }), link: $cfg.alexa30)
             TextField("On till I turn off link", text: $cfg.alexaOn).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
             TextField("Turn off link", text: $cfg.alexaOff).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
         } header: {
             Text("Routine links")
         } footer: {
             Text("Anyone with these links can start the routines, so keep them private. With Alexa the app can't see whether the plug is on. For that, and for the 'Keep on' button after 2 hours, use a Shelly plug.")
+        }
+    }
+
+    private func routineRow(_ title: String, minutes: Binding<Int>, link: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(title)
+                Spacer()
+                TextField("15", value: minutes, format: .number)
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 50)
+                Text("min").foregroundStyle(.secondary)
+            }
+            TextField("Link", text: link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .font(.footnote)
         }
     }
 
