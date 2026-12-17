@@ -113,3 +113,31 @@ Fire data (every 5 min) ─▶ server matches fires to subscriber homes
 - Server: `WildFireCheck/MobileApi.ashx(.cs)`, `WildFireCheck/PushNotifier.cs`, the chat sign-in (`CommunityApi.ashx.cs`) and the alert sender (`SendEmailAlert.cs`).
 - Logs: `App_Data/push_log.txt` (each notification), `App_Data/admin_log.txt` (sign-ups).
 - Database: `app_devices` (phones) and `app_user_state` (bell) tables, plus the `users_subscribe.email_alerts` column. The SQL is in `Docs/database-setup.sql`.
+
+## Plug tab: smart plug (2026-12-17)
+
+Buttons: **On 15 min**, **On 30 min**, **On till I turn off**, **Turn off**. Setup is the gear on the Plug tab; each person picks the plug they own.
+
+**Shelly Plus Plug US (recommended)**
+- At home: the app calls the plug directly on Wi-Fi, `http://<IP>/rpc/Switch.Set?id=0&on=true&toggle_after=900`.
+- Away: Shelly Cloud, `POST https://<server>/v2/devices/api/set/switch?auth_key=…` with `{"id","channel":0,"on","toggle_after"}`.
+  The person copies the **Authorization cloud key** and **server** from the Shelly app (User settings) and the **Device ID** (plug → Settings → Device information).
+- "Automatic" tries home Wi-Fi first (3-second timeout), then the cloud. Status: `Switch.GetStatus` (local) / `/v2/devices/api/get` (cloud).
+- The off-timer runs **on the plug**, so it turns off on time even without phone or internet.
+- If the plug has a password (Authentication) set, local control is refused: turn it off or use "Shelly Cloud only".
+
+**Amazon Smart Plug (Alexa)**
+- Amazon has no way for other apps to switch its plug. The buttons open links from the free **URL Routine Trigger** Alexa skill
+  (virtualsmarthome.xyz), each starting an Alexa routine the person creates once:
+  15 min → On, wait 15 min, Off · 30 min → On, wait 30 min, Off · Till off → On, wait 2 hours, Off · Off → Off.
+- The app can't read the plug's state; it shows the last button pressed.
+
+**"On till I turn off" — 2-hour safety limit**
+- Shelly: switched on with a 2 h 5 min plug timer. At 2 hours a notification asks **Keep on 2 more hours** / **Turn off now**.
+  No answer → the plug turns itself off 5 minutes later. "Keep on" restarts the 2-hour cycle.
+- Alexa: the routine turns it off after 2 hours; the notification offers to switch it on again.
+
+**iOS files:** `Core/Plug.swift` (controller, Shelly/Alexa calls, notification), `Views/PlugView.swift` (tab + setup).
+The cloud key is stored in the Keychain (this device only). `Info.plist` adds `NSAllowsLocalNetworking` (plain http to the plug's local IP)
+and `NSLocalNetworkUsageDescription` (iOS asks "find devices on your local network" the first time). The notification buttons are
+registered in `AppDelegate` (category `WFC_PLUG_HOLD`).

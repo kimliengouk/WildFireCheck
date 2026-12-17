@@ -7,6 +7,14 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
+	<!-- Plug tab: talk to a Shelly plug on the home Wi-Fi (plain http to a local IP address) -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>WildFireCheck connects to your smart plug on your home Wi-Fi so you can switch it from the Plug tab.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

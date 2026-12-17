@@ -5,4 +5,6 @@
     <string name="channel_alerts_desc">A new fire was detected near your home</string>
     <string name="channel_chat">Neighborhood chat</string>
     <string name="channel_chat_desc">New messages in chat groups you joined (turn off per group with the bell in the chat)</string>
+    <string name="channel_plug">Smart plug</string>
+    <string name="channel_plug_desc">Asks whether to keep your smart plug on after 2 hours (Plug tab)</string>
 </resources>

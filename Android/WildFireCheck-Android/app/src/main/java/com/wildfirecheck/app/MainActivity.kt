@@ -31,6 +31,7 @@ class WfcApplication : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         Api.init(this)
+        com.wildfirecheck.app.data.PlugController.init(this) // Plug tab settings + last state
         // Android 8+: notifications need a channel (people can change its sound in system settings)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(CHANNEL_ALERTS, getString(R.string.channel_alerts), NotificationManager.IMPORTANCE_HIGH).apply {
@@ -40,7 +41,11 @@ class WfcApplication : Application(), ImageLoaderFactory {
             val chat = NotificationChannel(CHANNEL_CHAT, getString(R.string.channel_chat), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = getString(R.string.channel_chat_desc)
             }
-            getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(channel, chat))
+            // Plug tab: "still on after 2 hours, keep it on?"
+            val plug = NotificationChannel(com.wildfirecheck.app.data.PlugController.CHANNEL, getString(R.string.channel_plug), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = getString(R.string.channel_plug_desc)
+            }
+            getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(channel, chat, plug))
         }
     }
 
@@ -97,6 +102,10 @@ class MainActivity : ComponentActivity() {
         if (type == "chat") {
             // Tapped a chat notification → open that group
             intent.getStringExtra("group")?.let { vm.openChat(it, intent.getStringExtra("name")) }
+            intent.removeExtra("type")
+        } else if (type == "plug") {
+            // Smart plug 2-hour notification → open the Plug tab
+            vm.tab = Tab.PLUG
             intent.removeExtra("type")
         } else if (type in setOf("alert", "message", "test")) {
             vm.showAlerts = true

@@ -15,6 +15,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.WildFireCheck">
 
         <!-- Google Maps key from local.properties (MAPS_API_KEY=...) -->
@@ -43,6 +44,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Plug tab: 2-hour check notification and its "Keep on" / "Turn off now" buttons -->
+        <receiver
+            android:name=".data.PlugReceiver"
+            android:exported="false" />
 
         <service
             android:name=".push.PushService"

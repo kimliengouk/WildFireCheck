@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Plug tab: a Shelly plug on the home Wi-Fi only speaks plain http (http://192.168.x.x/rpc/...).
+  Android can't allow plain http for "any local IP address" only, so it is allowed in general here.
+  Everything else in the app (WildFireCheck server, Shelly Cloud, Alexa links) uses https.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

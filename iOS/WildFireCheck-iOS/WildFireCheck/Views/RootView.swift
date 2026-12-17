@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Three tabs (Map, Wildfires, Chat) with the account button and the alert bell on top of each.
+/// Four tabs (Map, Wildfires, Chat, Plug) with the account button and the alert bell on top of each.
 struct RootView: View {
     @Environment(AppState.self) private var app
 
@@ -20,6 +20,10 @@ struct RootView: View {
                 .tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right.fill") }
                 .badge(app.chatUnread)
                 .tag(AppTab.chat)
+
+            NavigationStack { PlugView() }
+                .tabItem { Label("Plug", systemImage: "powerplug.fill") }
+                .tag(AppTab.plug)
         }
         .sheet(isPresented: $app.showAlerts) {
             AlertsView().environment(app)

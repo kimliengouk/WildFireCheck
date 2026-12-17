@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Power
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Badge
@@ -35,7 +36,7 @@ import com.wildfirecheck.app.push.PushEvents
 import com.wildfirecheck.app.AppViewModel
 import com.wildfirecheck.app.Tab
 
-/** Three tabs (Map, Wildfires, Chat) with the account button and the alert bell on top. */
+/** Four tabs (Map, Wildfires, Chat, Plug) with the account button and the alert bell on top. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RootScreen(vm: AppViewModel, onAskNotifications: () -> Unit) {
@@ -68,6 +69,7 @@ fun RootScreen(vm: AppViewModel, onAskNotifications: () -> Unit) {
                             inRoom -> openName
                             vm.tab == Tab.MAP -> "Live map"
                             vm.tab == Tab.LIST -> "Wildfires"
+                            vm.tab == Tab.PLUG -> "Smart plug"
                             else -> "Chat"
                         },
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -113,6 +115,10 @@ fun RootScreen(vm: AppViewModel, onAskNotifications: () -> Unit) {
                     },
                     label = { Text("Chat") },
                 )
+                NavigationBarItem(
+                    selected = vm.tab == Tab.PLUG, onClick = { vm.tab = Tab.PLUG },
+                    icon = { Icon(Icons.Filled.Power, contentDescription = null) }, label = { Text("Plug") },
+                )
             }
         },
     ) { padding ->
@@ -125,6 +131,7 @@ fun RootScreen(vm: AppViewModel, onAskNotifications: () -> Unit) {
                     if (slug == null) ChatHomeScreen(vm, onOpen = { g -> openName = g.name; openSlug = g.slug })
                     else ChatRoomScreen(vm, slug, onAskNotifications = onAskNotifications)
                 }
+                Tab.PLUG -> PlugScreen(onAskNotifications)
             }
         }
     }

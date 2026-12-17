@@ -4,7 +4,7 @@ import SwiftUI
 import UserNotifications
 import UIKit
 
-enum AppTab: Hashable { case map, list, chat }
+enum AppTab: Hashable { case map, list, chat, plug }
 
 extension Notification.Name {
     /// A push notification arrived while the app is open (the bell list reloads)

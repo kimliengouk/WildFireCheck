@@ -54,6 +54,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             Messaging.messaging().delegate = self
         }
         UNUserNotificationCenter.current().delegate = self
+        PlugController.registerCategory() // "Keep on 2 more hours" / "Turn off now" buttons on the smart plug notification
         // Already allowed notifications earlier? Re-register so the token stays current.
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             if settings.authorizationStatus == .authorized {
@@ -99,6 +100,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let info = notification.request.content.userInfo
         let type = info["type"] as? String
         let group = info["group"] as? String
+        if notification.request.content.categoryIdentifier == PlugIDs.category {
+            completionHandler([.banner, .list, .sound]) // smart plug 2-hour check
+            return
+        }
         Task { @MainActor in
             await self.state?.refreshBadge()
             NotificationCenter.default.post(name: .wfcPushArrived, object: nil)
@@ -119,6 +124,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let type = info["type"] as? String
         let group = info["group"] as? String
         let name = info["name"] as? String
+        // Smart plug 2-hour check: "Keep on" / "Turn off now" (or a tap → open the Plug tab)
+        if response.notification.request.content.categoryIdentifier == PlugIDs.category {
+            let action = response.actionIdentifier
+            Task { @MainActor in
+                if action == PlugIDs.keepOn || action == PlugIDs.turnOff {
+                    await PlugController.shared.handleAction(action)
+                } else {
+                    self.state?.tab = .plug
+                }
+                completionHandler()
+            }
+            return
+        }
         Task { @MainActor in
             if type == "chat", let group {
                 // Chat notification → open that group

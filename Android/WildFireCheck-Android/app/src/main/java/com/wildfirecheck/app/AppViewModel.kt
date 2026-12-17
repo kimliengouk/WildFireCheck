@@ -22,7 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
-enum class Tab { MAP, LIST, CHAT }
+enum class Tab { MAP, LIST, CHAT, PLUG }
 
 /** Everything the screens share: the signed-in person, nearby fires, the bell count and navigation. */
 class AppViewModel(app: Application) : AndroidViewModel(app) {
